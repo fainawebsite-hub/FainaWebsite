@@ -74,16 +74,6 @@ export async function signIn(email: string, password: string) {
   return parseResponse<CmsSession>(response);
 }
 
-export async function signUp(email: string, password: string) {
-  ensureConfig();
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
-    method: "POST",
-    headers: publicHeaders(),
-    body: JSON.stringify({ email, password }),
-  });
-  return parseResponse<{ user?: { email?: string }; session?: CmsSession | null }>(response);
-}
-
 export async function getPublicMenu() {
   ensureConfig();
   const [categoriesResponse, itemsResponse] = await Promise.all([
