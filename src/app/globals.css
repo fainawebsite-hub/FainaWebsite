@@ -1366,3 +1366,149 @@ h3 { line-height: 1; }
     line-height: .96;
   }
 }
+
+
+/* CMS operation feedback and confirmations */
+.cms-overlay {
+  align-items: center;
+  background: rgba(0, 27, 60, .28);
+  backdrop-filter: blur(3px);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 22px;
+  position: fixed;
+  z-index: 10000;
+}
+
+.cms-feedback-card,
+.cms-confirm-card {
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(0, 25, 55, .22);
+  color: var(--faina-blue);
+  max-width: 420px;
+  padding: 34px 32px;
+  text-align: center;
+  width: 100%;
+}
+
+.cms-feedback-card {
+  max-width: 310px;
+}
+
+.cms-feedback-card strong {
+  display: block;
+  font-size: 1.15rem;
+  margin-top: 15px;
+}
+
+.cms-feedback-card p,
+.cms-confirm-card p {
+  color: #647184;
+  line-height: 1.55;
+  margin: 8px 0 0;
+}
+
+.cms-feedback-icon,
+.cms-confirm-icon {
+  align-items: center;
+  border-radius: 50%;
+  display: inline-flex;
+  font-family: Arial, sans-serif;
+  font-size: 1.65rem;
+  font-weight: 900;
+  height: 58px;
+  justify-content: center;
+  width: 58px;
+}
+
+.cms-feedback-icon--loading {
+  background: rgba(0,44,93,.08);
+}
+
+.cms-feedback-icon--success {
+  background: rgba(46, 139, 87, .12);
+  color: #287c4d;
+}
+
+.cms-feedback-icon--error,
+.cms-confirm-icon {
+  background: rgba(177, 52, 52, .11);
+  color: #a52c2c;
+}
+
+.cms-spinner {
+  animation: cms-spin .75s linear infinite;
+  border: 3px solid rgba(0,44,93,.18);
+  border-radius: 50%;
+  border-top-color: var(--faina-blue);
+  height: 30px;
+  width: 30px;
+}
+
+@keyframes cms-spin {
+  to { transform: rotate(360deg); }
+}
+
+.cms-confirm-card h2 {
+  color: var(--faina-blue);
+  font-size: 1.7rem;
+  margin: 16px 0 0;
+}
+
+.cms-confirm-actions {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 24px;
+}
+
+.cms-confirm-actions .button {
+  justify-content: center;
+  min-height: 48px;
+}
+
+.cms-confirm-delete,
+.cms-danger--button {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+
+.cms-confirm-delete {
+  background: #a52c2c;
+  color: #fff;
+  min-height: 48px;
+  padding: 0 18px;
+}
+
+.cms-gallery-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.cms-danger--button {
+  background: transparent;
+  border: 1px solid rgba(165,44,44,.3);
+  color: #a52c2c;
+  min-height: 44px;
+  padding: 10px 14px;
+  text-decoration: none;
+  width: 100%;
+}
+
+.cms-danger--button:hover {
+  background: rgba(165,44,44,.06);
+}
+
+@media (max-width: 560px) {
+  .cms-feedback-card,
+  .cms-confirm-card {
+    padding: 28px 22px;
+  }
+
+  .cms-confirm-actions {
+    grid-template-columns: 1fr;
+  }
+}
