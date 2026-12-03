@@ -17,7 +17,8 @@ import {
 } from "@/lib/supabase-api";
 
 const SESSION_KEY = "faina-cms-session";
-const DEFAULT_ADMIN_EMAIL = "restaurantefaina@gmail.com";
+const ADMIN_EMAILS = ["fainawebsite@gmail.com", "restaurantefaina@gmail.com"] as const;
+const DEFAULT_ADMIN_EMAIL = ADMIN_EMAILS[0];
 
 export function AdminPanel() {
   const [session, setSession] = useState<CmsSession | null>(null);
@@ -67,7 +68,7 @@ export function AdminPanel() {
     setBusy(true);
     setMessage("");
     try {
-      if (email.trim().toLowerCase() !== DEFAULT_ADMIN_EMAIL) {
+      if (!ADMIN_EMAILS.includes(email.trim().toLowerCase() as (typeof ADMIN_EMAILS)[number])) {
         throw new Error("Este email não está autorizado para gerir o website.");
       }
 
