@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
 import { ChristmasPage } from "@/components/ChristmasPage";
-export const metadata: Metadata = { title: "Christmas Dinners in Praia da Vagueira | Faina Restaurant", description: "Christmas dinners at Faina in Praia da Vagueira. Bring family, friends or colleagues together and speak with us about groups and availability.", alternates: { canonical: "/en/christmas-dinners", languages: { "pt-PT": "/pt/jantares-de-natal", "en-GB": "/en/christmas-dinners", "x-default": "/pt/jantares-de-natal" } } };
+import { pageMetadata } from "@/content/metadata";
+export const metadata = pageMetadata({ title: "Christmas Dinners in Praia da Vagueira | Faina Restaurant", description: "Christmas dinners at Faina in Praia da Vagueira. Bring family, friends or colleagues together and speak with us about groups and availability.", canonical: "/en/christmas-dinners", portuguesePath: "/pt/jantares-de-natal", englishPath: "/en/christmas-dinners", locale: "en" });
 export default function ChristmasDinners() { return <ChristmasPage locale="en" />; }

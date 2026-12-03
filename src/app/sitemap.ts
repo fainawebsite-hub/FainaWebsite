@@ -3,4 +3,28 @@ import { metadataUrl } from "@/content/metadata";
 
 export const dynamic = "force-static";
 
-export default function sitemap(): MetadataRoute.Sitemap { return ["/pt", "/en", "/pt/ementa", "/en/menu", "/pt/sobre", "/en/about", "/pt/grupos-eventos", "/en/groups-events", "/pt/jantares-de-natal", "/en/christmas-dinners", "/pt/contactos", "/en/contact"].map((path) => ({ url: metadataUrl(path), lastModified: new Date(), changeFrequency: "weekly", priority: path === "/pt" || path === "/en" ? 1 : 0.8 })); }
+const localizedRoutes = [
+  { portuguese: "/pt", english: "/en", priority: 1 },
+  { portuguese: "/pt/ementa", english: "/en/menu", priority: 0.8 },
+  { portuguese: "/pt/sobre", english: "/en/about", priority: 0.8 },
+  { portuguese: "/pt/grupos-eventos", english: "/en/groups-events", priority: 0.8 },
+  { portuguese: "/pt/jantares-de-natal", english: "/en/christmas-dinners", priority: 0.8 },
+  { portuguese: "/pt/contactos", english: "/en/contact", priority: 0.8 },
+];
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return localizedRoutes.flatMap(({ portuguese, english, priority }) => {
+    const alternates = {
+      languages: {
+        "pt-PT": metadataUrl(portuguese),
+        en: metadataUrl(english),
+        "x-default": metadataUrl(portuguese),
+      },
+    };
+
+    return [
+      { url: metadataUrl(portuguese), alternates, changeFrequency: "weekly", priority },
+      { url: metadataUrl(english), alternates, changeFrequency: "weekly", priority },
+    ];
+  });
+}

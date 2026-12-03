@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
 import { ContactPage } from "@/components/ContactPage";
-export const metadata: Metadata = { title: "Contactos | Restaurante Faina, Praia da Vagueira", description: "Contactos, localização e horários do Restaurante Faina na Praia da Vagueira, Vagos, Aveiro.", alternates: { canonical: "/pt/contactos", languages: { "pt-PT": "/pt/contactos", "en-GB": "/en/contact", "x-default": "/pt/contactos" } } };
+import { pageMetadata } from "@/content/metadata";
+export const metadata = pageMetadata({ title: "Contactos | Restaurante Faina, Praia da Vagueira", description: "Contactos, localização e horários do Restaurante Faina na Praia da Vagueira, Vagos, Aveiro.", canonical: "/pt/contactos", portuguesePath: "/pt/contactos", englishPath: "/en/contact", locale: "pt" });
 export default function Contactos() { return <ContactPage locale="pt" />; }

@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
+
+const canonicalSiteUrl = "https://www.fainarestaurante.com";
 const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
 
-// Cloudflare Pages sets this variable at build time. The local fallback keeps
-// local builds valid without publishing an accidental production canonical.
-export const siteUrl = configuredSiteUrl || "http://localhost:3000";
+// Cloudflare Pages may override this at build time. The production fallback
+// prevents local or preview builds from emitting localhost canonicals.
+export const siteUrl = configuredSiteUrl || canonicalSiteUrl;
 
 export const metadataBase = new URL(siteUrl);
 
@@ -21,4 +24,43 @@ export const socialMetadata = {
 
 export function metadataUrl(pathname: string) {
   return new URL(pathname, metadataBase).toString();
+}
+
+type PageMetadataInput = {
+  title: string;
+  description: string;
+  canonical: string;
+  portuguesePath: string;
+  englishPath: string;
+  locale: "pt" | "en";
+};
+
+export function pageMetadata({ title, description, canonical, portuguesePath, englishPath, locale }: PageMetadataInput): Metadata {
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+      languages: {
+        "pt-PT": portuguesePath,
+        en: englishPath,
+        "x-default": portuguesePath,
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      url: metadataUrl(canonical),
+      siteName: socialMetadata.siteName,
+      locale: locale === "pt" ? "pt_PT" : "en_GB",
+      images: [socialPreview],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [socialPreview],
+    },
+  };
 }
