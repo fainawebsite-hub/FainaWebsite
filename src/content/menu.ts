@@ -1,6 +1,6 @@
 export type MenuLocale = "pt" | "en";
 export type LocalizedText = Record<MenuLocale, string>;
-export type MenuItem = { category: LocalizedText; name: LocalizedText; price: string; featured: boolean; available: boolean };
+export type MenuItem = { category: LocalizedText; name: LocalizedText; description?: LocalizedText; price: string; featured: boolean; available: boolean };
 export type MenuCategory = { id: string; title: LocalizedText; intro: LocalizedText; availability?: LocalizedText; items: Omit<MenuItem, "category">[] };
 
 const text = (pt: string, en: string): LocalizedText => ({ pt, en });
