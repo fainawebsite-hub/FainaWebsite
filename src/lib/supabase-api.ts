@@ -41,6 +41,18 @@ export type DbGalleryImage = {
   is_active: boolean;
 };
 
+export type DbSpecialMenu = {
+  id: string;
+  title_pt: string;
+  title_en: string;
+  storage_path: string;
+  file_url: string;
+  file_type: "application/pdf" | "image/jpeg" | "image/png";
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+};
+
 function ensureConfig() {
   if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error("Supabase não está configurado.");
 }
@@ -93,6 +105,15 @@ export async function getPublicGallery() {
     cache: "no-store",
   });
   return parseResponse<DbGalleryImage[]>(response);
+}
+
+export async function getPublicSpecialMenus() {
+  ensureConfig();
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/special_menus?select=*&is_active=eq.true&order=sort_order.asc`, {
+    headers: publicHeaders(),
+    cache: "no-store",
+  });
+  return parseResponse<DbSpecialMenu[]>(response);
 }
 
 export async function cmsSelect<T>(table: string, token: string, query = "select=*") {
@@ -154,6 +175,35 @@ export async function uploadGalleryImage(file: File, token: string) {
   };
 }
 
+export async function uploadSpecialMenuFile(file: File, token: string) {
+  ensureConfig();
+
+  const allowed = ["application/pdf", "image/jpeg", "image/png"];
+  if (!allowed.includes(file.type)) {
+    throw new Error("Formato não permitido. Use PDF, JPG ou PNG.");
+  }
+
+  const safe = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-");
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safe}`;
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/special-menus/${path}`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": file.type,
+      "x-upsert": "false",
+    },
+    body: file,
+  });
+  await parseResponse(response);
+
+  return {
+    storage_path: path,
+    file_url: `${SUPABASE_URL}/storage/v1/object/public/special-menus/${path}`,
+    file_type: file.type as DbSpecialMenu["file_type"],
+  };
+}
+
 
 export async function deleteGalleryAsset(image: DbGalleryImage, token: string) {
   await cmsDelete("gallery_images", image.id, token);
@@ -170,5 +220,21 @@ export async function deleteGalleryAsset(image: DbGalleryImage, token: string) {
   } catch {
     // The gallery record is already removed from the website.
     // A storage cleanup failure must not restore a deleted gallery image.
+  }
+}
+
+
+export async function deleteSpecialMenuAsset(menu: DbSpecialMenu, token: string) {
+  await cmsDelete("special_menus", menu.id, token);
+
+  try {
+    const response = await fetch(`${SUPABASE_URL}/storage/v1/object/special-menus`, {
+      method: "DELETE",
+      headers: authHeaders(token),
+      body: JSON.stringify({ prefixes: [menu.storage_path] }),
+    });
+    if (!response.ok) await parseResponse(response);
+  } catch {
+    // The CMS record is already removed. Storage cleanup can be retried manually if needed.
   }
 }
