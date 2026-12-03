@@ -853,3 +853,296 @@ h3 { line-height: 1; }
   .cms-gallery-grid { grid-template-columns: 1fr; }
   .cms-section-title { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Refined Faina CMS login */
+.cms-login-page {
+  background: #f6f3eb;
+  min-height: 100vh;
+}
+
+.cms-login-shell {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(440px, 1.05fr);
+  min-height: 100vh;
+}
+
+.cms-login-visual {
+  background: #002c5d;
+  min-height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.cms-login-visual > img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.cms-login-visual__overlay {
+  background:
+    linear-gradient(180deg, rgba(0, 29, 65, .18) 0%, rgba(0, 29, 65, .42) 48%, rgba(0, 29, 65, .92) 100%),
+    linear-gradient(90deg, rgba(0, 44, 93, .12), rgba(0, 44, 93, .34));
+  inset: 0;
+  position: absolute;
+  z-index: 1;
+}
+
+.cms-login-visual__content {
+  bottom: 92px;
+  color: #fff;
+  left: clamp(36px, 5vw, 78px);
+  max-width: 520px;
+  position: absolute;
+  right: 40px;
+  z-index: 2;
+}
+
+.cms-login-visual__line {
+  background: var(--faina-gold);
+  display: block;
+  height: 3px;
+  margin-bottom: 22px;
+  width: 58px;
+}
+
+.cms-login-visual__content p {
+  color: var(--faina-gold);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  margin: 0 0 12px;
+  text-transform: uppercase;
+}
+
+.cms-login-visual__content h2 {
+  color: #fff;
+  font-size: clamp(2.4rem, 4vw, 4.7rem);
+  line-height: .96;
+  margin: 0;
+  max-width: 9ch;
+}
+
+.cms-login-pattern {
+  height: 42px;
+  left: 0;
+  opacity: .94;
+  overflow: hidden;
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 3;
+}
+
+.cms-login-pattern img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.cms-login-panel {
+  align-items: center;
+  background: #fff;
+  display: flex;
+  justify-content: center;
+  padding: clamp(42px, 7vw, 100px);
+}
+
+.cms-login-panel__inner {
+  display: grid;
+  gap: 30px;
+  max-width: 460px;
+  width: 100%;
+}
+
+.cms-login-logo {
+  display: inline-flex;
+  justify-self: start;
+  width: fit-content;
+}
+
+.cms-login-logo img {
+  height: auto;
+  width: 142px;
+}
+
+.cms-login-copy {
+  display: grid;
+  gap: 10px;
+}
+
+.cms-login-kicker {
+  color: var(--faina-gold);
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: .16em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.cms-login-copy h1 {
+  color: var(--faina-blue);
+  font-size: clamp(2.8rem, 5.2vw, 4.8rem);
+  line-height: .94;
+  margin: 0;
+}
+
+.cms-login-copy > p:last-child {
+  color: #627186;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 2px 0 0;
+  max-width: 390px;
+}
+
+.cms-login-form {
+  display: grid;
+  gap: 18px;
+}
+
+.cms-login-form label {
+  color: var(--faina-blue);
+  display: grid;
+  font-size: .76rem;
+  font-weight: 800;
+  gap: 8px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.cms-login-form input {
+  background: #fff;
+  border: 1px solid rgba(0, 44, 93, .2);
+  border-radius: 0;
+  color: var(--faina-blue);
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: 1rem;
+  height: 52px;
+  padding: 0 15px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.cms-login-form input:focus {
+  border-color: var(--faina-gold);
+  box-shadow: 0 0 0 3px rgba(255, 204, 83, .2);
+  outline: none;
+}
+
+.cms-login-submit {
+  align-items: center;
+  background: var(--faina-blue);
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: .78rem;
+  font-weight: 900;
+  height: 52px;
+  justify-content: center;
+  letter-spacing: .12em;
+  margin-top: 4px;
+  padding: 0 26px;
+  text-transform: uppercase;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.cms-login-submit:hover:not(:disabled) {
+  background: #001f45;
+  transform: translateY(-1px);
+}
+
+.cms-login-submit:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+
+.cms-login-switch {
+  background: transparent;
+  border: 0;
+  color: var(--faina-blue);
+  cursor: pointer;
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: .84rem;
+  font-weight: 700;
+  justify-self: center;
+  padding: 2px 0;
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 44, 93, .28);
+  text-underline-offset: 4px;
+}
+
+.cms-login-back {
+  color: #6a7788;
+  font-size: .8rem;
+  font-weight: 700;
+  justify-self: start;
+  text-decoration: none;
+}
+
+.cms-login-back:hover {
+  color: var(--faina-blue);
+}
+
+.cms-login-panel .cms-message {
+  margin-top: -8px;
+}
+
+@media (max-width: 900px) {
+  .cms-login-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .cms-login-visual {
+    min-height: 300px;
+  }
+
+  .cms-login-visual__content {
+    bottom: 48px;
+    left: 28px;
+    right: 28px;
+  }
+
+  .cms-login-visual__content h2 {
+    font-size: clamp(2.3rem, 8vw, 3.6rem);
+    max-width: 12ch;
+  }
+
+  .cms-login-panel {
+    padding: 44px 24px 56px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cms-login-visual {
+    min-height: 220px;
+  }
+
+  .cms-login-pattern {
+    height: 28px;
+  }
+
+  .cms-login-visual__content {
+    bottom: 28px;
+  }
+
+  .cms-login-visual__content p {
+    margin-bottom: 7px;
+  }
+
+  .cms-login-visual__content h2 {
+    font-size: 2.2rem;
+  }
+
+  .cms-login-panel {
+    align-items: flex-start;
+    padding: 34px 20px 46px;
+  }
+
+  .cms-login-panel__inner {
+    gap: 24px;
+  }
+
+  .cms-login-copy h1 {
+    font-size: 3rem;
+  }
+}
