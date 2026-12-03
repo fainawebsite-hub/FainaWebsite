@@ -177,17 +177,22 @@ export function AdminPanel() {
     setBusy(true);
     startFeedback("A adicionar prato...");
     try {
+      const firstOrder = categoryItems.length > 0
+        ? Math.min(...categoryItems.map((item) => item.sort_order)) - 1
+        : 0;
+
       const created = await cmsInsert<DbMenuItem[]>("menu_items", token, {
         category_id: selectedCategory,
         name_pt: "Novo prato",
         name_en: "",
         price: "",
-        sort_order: categoryItems.length,
+        sort_order: firstOrder,
         is_active: true,
       });
+
       setItems((current) => [...current, ...created]);
       setMessage("");
-      finishFeedback("Novo prato adicionado.");
+      finishFeedback("Novo prato adicionado no topo.");
     } catch (error) {
       failFeedback(error, "Erro ao adicionar o prato.");
     } finally {
