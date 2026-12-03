@@ -253,21 +253,63 @@ export function AdminPanel() {
   };
 
   if (!session) {
-    return <main className="cms-page cms-page--login">
-      <section className="cms-login">
-        <Image src="/images/brand/logo/faina-logo.png" alt="Faina" width={180} height={72} priority />
-        <p className="eyebrow">Área reservada</p>
-        <h1>Gestão Faina</h1>
-        <p className="cms-login__intro">Entre para atualizar a ementa e a galeria do website.</p>
-        <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
-        <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} autoComplete={authMode === "signin" ? "current-password" : "new-password"} /></label>
-        <button className="button button--ink" type="button" disabled={busy || !email || password.length < 8} onClick={doAuth}>
-          {busy ? "A processar..." : authMode === "signin" ? "Entrar" : "Criar acesso"}
-        </button>
-        <button className="cms-link-button" type="button" onClick={() => setAuthMode(authMode === "signin" ? "signup" : "signin")}>
-          {authMode === "signin" ? "Primeira vez? Criar acesso" : "Já tem acesso? Entrar"}
-        </button>
-        {message && <p className="cms-message">{message}</p>}
+    return <main className="cms-login-page">
+      <section className="cms-login-shell">
+        <div className="cms-login-visual" aria-hidden="true">
+          <Image
+            src="/images/pages/home/hero/Mediterranean Seafood Feast at Faina.png"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 860px) 100vw, 48vw"
+          />
+          <div className="cms-login-visual__overlay" />
+          <div className="cms-login-visual__content">
+            <span className="cms-login-visual__line" />
+            <p>Gestão Faina</p>
+            <h2>Ementa e galeria, sempre atualizadas.</h2>
+          </div>
+          <div className="cms-login-pattern">
+            <Image src="/images/brand/patterns/faina-azulejo-strip.png" alt="" fill sizes="48vw" />
+          </div>
+        </div>
+
+        <div className="cms-login-panel">
+          <div className="cms-login-panel__inner">
+            <a className="cms-login-logo" href="/pt" aria-label="Voltar ao website da Faina">
+              <Image src="/images/brand/logo/faina-logo.png" alt="Faina" width={180} height={72} priority />
+            </a>
+
+            <div className="cms-login-copy">
+              <p className="cms-login-kicker">Área reservada</p>
+              <h1>{authMode === "signin" ? "Bem-vinda" : "Criar acesso"}</h1>
+              <p>{authMode === "signin" ? "Entre para gerir a ementa e a galeria do website." : "Crie o acesso de gestão da Faina."}</p>
+            </div>
+
+            <div className="cms-login-form">
+              <label>
+                <span>Email</span>
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+              </label>
+              <label>
+                <span>Palavra-passe</span>
+                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} autoComplete={authMode === "signin" ? "current-password" : "new-password"} />
+              </label>
+
+              <button className="cms-login-submit" type="button" disabled={busy || !email || password.length < 8} onClick={doAuth}>
+                {busy ? "A processar..." : authMode === "signin" ? "Entrar" : "Criar acesso"}
+              </button>
+
+              <button className="cms-login-switch" type="button" onClick={() => setAuthMode(authMode === "signin" ? "signup" : "signin")}>
+                {authMode === "signin" ? "Primeira vez? Criar acesso" : "Já tem acesso? Entrar"}
+              </button>
+            </div>
+
+            {message && <p className="cms-message">{message}</p>}
+
+            <a className="cms-login-back" href="/pt">← Voltar ao website</a>
+          </div>
+        </div>
       </section>
     </main>;
   }
