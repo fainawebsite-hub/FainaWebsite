@@ -1339,3 +1339,30 @@ h3 { line-height: 1; }
     margin-top: 12px;
   }
 }
+
+
+/* Compact CMS desktop header */
+@media (min-width: 821px) {
+  .cms-header {
+    padding-bottom: 20px;
+  }
+
+  .cms-header__brand {
+    gap: 18px;
+  }
+
+  .cms-header__brand img {
+    width: 96px;
+  }
+
+  .cms-header__brand .eyebrow {
+    font-size: .68rem;
+    letter-spacing: .14em;
+    margin-bottom: 4px;
+  }
+
+  .cms-header h1 {
+    font-size: clamp(2.4rem, 3.2vw, 3.6rem);
+    line-height: .96;
+  }
+}
