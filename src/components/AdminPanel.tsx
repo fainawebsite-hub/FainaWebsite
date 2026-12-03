@@ -132,10 +132,7 @@ export function AdminPanel() {
       await cmsUpdate("menu_items", item.id, token, {
         name_pt: item.name_pt,
         name_en: item.name_en,
-        description_pt: item.description_pt,
-        description_en: item.description_en,
         price: item.price,
-        is_featured: item.is_featured,
         is_active: item.is_active,
         sort_order: item.sort_order,
       });
@@ -155,11 +152,8 @@ export function AdminPanel() {
         category_id: selectedCategory,
         name_pt: "Novo prato",
         name_en: "",
-        description_pt: "",
-        description_en: "",
         price: "",
         sort_order: categoryItems.length,
-        is_featured: false,
         is_active: true,
       });
       setItems((current) => [...current, ...created]);
@@ -363,10 +357,8 @@ export function AdminPanel() {
             <div className="cms-grid-2">
               <label>Nome PT<input value={item.name_pt} onChange={(e) => setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, name_pt: e.target.value } : entry))} /></label>
               <label>Nome EN<input value={item.name_en} onChange={(e) => setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, name_en: e.target.value } : entry))} /></label>
-              <label>Descrição PT<textarea value={item.description_pt ?? ""} onChange={(e) => setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, description_pt: e.target.value } : entry))} /></label>
-              <label>Descrição EN<textarea value={item.description_en ?? ""} onChange={(e) => setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, description_en: e.target.value } : entry))} /></label>
               <label>Preço<input value={item.price} onChange={(e) => setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, price: e.target.value } : entry))} placeholder="18,50 €" /></label>
-              <div className="cms-checks"><label><input type="checkbox" checked={item.is_active} onChange={(e) => setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, is_active: e.target.checked } : entry))} /> Visível</label><label><input type="checkbox" checked={item.is_featured} onChange={(e) => setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, is_featured: e.target.checked } : entry))} /> Destaque</label></div>
+              <div className="cms-checks"><label><input type="checkbox" checked={item.is_active} onChange={(e) => setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, is_active: e.target.checked } : entry))} /> Visível</label></div>
             </div>
             <div className="cms-actions"><button type="button" className="button button--ink" onClick={() => saveItem(item)} disabled={busy}>Guardar</button><button type="button" className="cms-danger" onClick={() => removeItem(item.id)} disabled={busy}>Eliminar</button></div>
           </article>)}
