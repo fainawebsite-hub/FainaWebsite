@@ -12,7 +12,6 @@ import {
   cmsSelect,
   cmsUpdate,
   signIn,
-  signUp,
   uploadGalleryImage,
   deleteGalleryAsset,
 } from "@/lib/supabase-api";
@@ -37,7 +36,6 @@ export function AdminPanel() {
   const [session, setSession] = useState<CmsSession | null>(null);
   const [email, setEmail] = useState<string>(DEFAULT_ADMIN_EMAIL);
   const [password, setPassword] = useState("");
-  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<"menu" | "gallery">("menu");
@@ -95,30 +93,16 @@ export function AdminPanel() {
   const doAuth = async () => {
     setBusy(true);
     setMessage("");
-    startFeedback(authMode === "signin" ? "A iniciar sessão..." : "A criar acesso...");
+    startFeedback("A iniciar sessão...");
     try {
       if (!ADMIN_EMAILS.includes(email.trim().toLowerCase() as (typeof ADMIN_EMAILS)[number])) {
         throw new Error("Este email não está autorizado para gerir o website.");
       }
 
-      if (authMode === "signup") {
-        const result = await signUp(email.trim(), password);
-        if (result.session) {
-          localStorage.setItem(SESSION_KEY, JSON.stringify(result.session));
-          setSession(result.session);
-          setMessage("");
-          finishFeedback("Acesso criado com sucesso.");
-        } else {
-          setMessage("Acesso criado. Confirme o email recebido e depois entre aqui.");
-          setFeedback(null);
-          setAuthMode("signin");
-        }
-      } else {
-        const result = await signIn(email.trim(), password);
-        localStorage.setItem(SESSION_KEY, JSON.stringify(result));
-        setSession(result);
-        finishFeedback("Sessão iniciada.");
-      }
+      const result = await signIn(email.trim(), password);
+      localStorage.setItem(SESSION_KEY, JSON.stringify(result));
+      setSession(result);
+      finishFeedback("Sessão iniciada.");
     } catch (error) {
       const text = error instanceof Error ? error.message : "Não foi possível autenticar.";
       setMessage(text);
@@ -402,8 +386,8 @@ export function AdminPanel() {
 
             <div className="cms-login-copy">
               <p className="cms-login-kicker">Área reservada</p>
-              <h1>{authMode === "signin" ? "Bem-vinda" : "Criar acesso"}</h1>
-              <p>{authMode === "signin" ? "Entre para gerir a ementa e a galeria do website." : "Crie o acesso de gestão da Faina."}</p>
+              <h1>Bem-vinda</h1>
+              <p>Entre para gerir a ementa e a galeria do website.</p>
             </div>
 
             <div className="cms-login-form">
@@ -413,16 +397,13 @@ export function AdminPanel() {
               </label>
               <label>
                 <span>Palavra-passe</span>
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} autoComplete={authMode === "signin" ? "current-password" : "new-password"} />
+                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} autoComplete="current-password" />
               </label>
 
               <button className="cms-login-submit" type="button" disabled={busy || !email || password.length < 8} onClick={doAuth}>
-                {busy ? "A processar..." : authMode === "signin" ? "Entrar" : "Criar acesso"}
+                {busy ? "A processar..." : "Entrar"}
               </button>
 
-              <button className="cms-login-switch" type="button" onClick={() => setAuthMode(authMode === "signin" ? "signup" : "signin")}>
-                {authMode === "signin" ? "Primeira vez? Criar acesso" : "Já tem acesso? Entrar"}
-              </button>
             </div>
 
             {message && <p className="cms-message">{message}</p>}
