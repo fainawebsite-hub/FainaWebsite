@@ -8,6 +8,7 @@ import {
   type DbMenuCategory,
   type DbMenuItem,
   type DbSpecialMenu,
+  type DbSpecialMenuSettings,
   cmsDelete,
   cmsInsert,
   cmsSelect,
@@ -46,6 +47,12 @@ export function AdminPanel() {
   const [items, setItems] = useState<DbMenuItem[]>([]);
   const [gallery, setGallery] = useState<DbGalleryImage[]>([]);
   const [specialMenus, setSpecialMenus] = useState<DbSpecialMenu[]>([]);
+  const [specialMenuSettings, setSpecialMenuSettings] = useState<DbSpecialMenuSettings>({
+    id: 1,
+    subtitle_pt: "",
+    subtitle_en: "",
+    updated_at: "",
+  });
   const [selectedCategory, setSelectedCategory] = useState("");
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [confirmAction, setConfirmAction] = useState<ConfirmState | null>(null);
@@ -74,16 +81,18 @@ export function AdminPanel() {
 
   const loadData = async (accessToken = token) => {
     if (!accessToken) return;
-    const [cats, menuItems, galleryItems, specialMenuItems] = await Promise.all([
+    const [cats, menuItems, galleryItems, specialMenuItems, specialSettingsRows] = await Promise.all([
       cmsSelect<DbMenuCategory[]>("menu_categories", accessToken, "select=*&order=sort_order.asc"),
       cmsSelect<DbMenuItem[]>("menu_items", accessToken, "select=*&order=sort_order.asc"),
       cmsSelect<DbGalleryImage[]>("gallery_images", accessToken, "select=*&order=sort_order.asc"),
       cmsSelect<DbSpecialMenu[]>("special_menus", accessToken, "select=*&order=sort_order.asc"),
+      cmsSelect<DbSpecialMenuSettings[]>("special_menu_settings", accessToken, "select=*&id=eq.1&limit=1"),
     ]);
     setCategories(cats);
     setItems(menuItems);
     setGallery(galleryItems);
     setSpecialMenus(specialMenuItems);
+    if (specialSettingsRows[0]) setSpecialMenuSettings(specialSettingsRows[0]);
     setSelectedCategory((current) => current || cats[0]?.id || "");
   };
 
@@ -392,13 +401,29 @@ export function AdminPanel() {
     }
   };
 
+  const saveSpecialMenuSettings = async () => {
+    setBusy(true);
+    startFeedback("A guardar subtítulo...");
+    try {
+      await cmsUpdate("special_menu_settings", "1", token, {
+        subtitle_pt: specialMenuSettings.subtitle_pt,
+        subtitle_en: specialMenuSettings.subtitle_en,
+        updated_at: new Date().toISOString(),
+      });
+      finishFeedback("Subtítulo guardado.");
+    } catch (error) {
+      await loadData().catch(() => undefined);
+      failFeedback(error, "Erro ao guardar o subtítulo.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const saveSpecialMenu = async (menu: DbSpecialMenu) => {
     setBusy(true);
     startFeedback("A guardar menu especial...");
     try {
       await cmsUpdate("special_menus", menu.id, token, {
-        title_pt: menu.title_pt,
-        title_en: menu.title_en,
         is_active: menu.is_active,
         sort_order: menu.sort_order,
       });
@@ -428,7 +453,7 @@ export function AdminPanel() {
   const requestRemoveSpecialMenu = (menu: DbSpecialMenu) => {
     setConfirmAction({
       title: "Eliminar menu especial?",
-      text: `Tem a certeza de que pretende eliminar “${menu.title_pt || "este menu"}”? Esta ação não pode ser anulada.`,
+      text: "Tem a certeza de que pretende eliminar este menu? Esta ação não pode ser anulada.",
       confirmLabel: "Eliminar menu",
       action: () => {
         setConfirmAction(null);
@@ -634,6 +659,20 @@ export function AdminPanel() {
         </label>
       </div>
 
+      <section className="cms-card cms-special-settings">
+        <div className="cms-card-heading">
+          <div>
+            <p className="eyebrow">Texto da secção</p>
+            <h2>Subtítulo</h2>
+          </div>
+        </div>
+        <div className="cms-grid-2">
+          <label>Subtítulo PT<input value={specialMenuSettings.subtitle_pt} onChange={(e) => setSpecialMenuSettings((current) => ({ ...current, subtitle_pt: e.target.value }))} placeholder="Ex.: Menu de Natal" /></label>
+          <label>Subtítulo EN<input value={specialMenuSettings.subtitle_en} onChange={(e) => setSpecialMenuSettings((current) => ({ ...current, subtitle_en: e.target.value }))} placeholder="Ex.: Christmas Menu" /></label>
+        </div>
+        <button className="button button--ink" type="button" onClick={saveSpecialMenuSettings} disabled={busy}>Guardar subtítulo</button>
+      </section>
+
       {specialMenus.length === 0 ? <div className="cms-empty-state">
         <strong>Ainda não existem menus especiais.</strong>
         <p>Adicione um PDF, JPG ou PNG quando precisar de publicar um menu temporário.</p>
@@ -653,8 +692,6 @@ export function AdminPanel() {
             </div>
           </div>
 
-          <label>Título PT<input value={menu.title_pt} onChange={(e) => setSpecialMenus((current) => current.map((entry) => entry.id === menu.id ? { ...entry, title_pt: e.target.value } : entry))} /></label>
-          <label>Título EN<input value={menu.title_en} onChange={(e) => setSpecialMenus((current) => current.map((entry) => entry.id === menu.id ? { ...entry, title_en: e.target.value } : entry))} /></label>
           <label className="cms-toggle"><input type="checkbox" checked={menu.is_active} onChange={(e) => setSpecialMenus((current) => current.map((entry) => entry.id === menu.id ? { ...entry, is_active: e.target.checked } : entry))} /> Visível no site</label>
 
           <div className="cms-gallery-actions">
