@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { getPublicGallery } from "@/lib/supabase-api";
 
 type GalleryCarouselProps = { images: readonly string[]; alt: string };
 
@@ -13,7 +13,23 @@ export function GalleryCarousel({ images, alt }: GalleryCarouselProps) {
   const manualPauseTimer = useRef<number | undefined>(undefined);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const galleryImages = images.length > 1 ? [...images, ...images] : images;
+  const [sources, setSources] = useState<string[]>([...images]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getPublicGallery()
+      .then((records) => {
+        if (cancelled || records.length === 0) return;
+        const next = records
+          .map((record) => record.image_url)
+          .filter((src): src is string => Boolean(src));
+        if (next.length > 0) setSources(next);
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
+
+  const galleryImages = sources.length > 1 ? [...sources, ...sources] : sources;
 
   const pauseForManualNavigation = () => {
     window.clearTimeout(manualPauseTimer.current);
@@ -44,7 +60,7 @@ export function GalleryCarousel({ images, alt }: GalleryCarouselProps) {
   }, []);
 
   useEffect(() => {
-    if (paused || reduced || images.length < 2) return;
+    if (paused || reduced || sources.length < 2) return;
     const timer = window.setInterval(() => {
       const element = viewport.current;
       const loopDistance = (duplicateStart.current?.offsetLeft ?? 0) - (firstSlide.current?.offsetLeft ?? 0);
@@ -54,7 +70,7 @@ export function GalleryCarousel({ images, alt }: GalleryCarouselProps) {
       }
     }, 16);
     return () => window.clearInterval(timer);
-  }, [images.length, paused, reduced]);
+  }, [sources.length, paused, reduced]);
 
   useEffect(() => {
     const element = viewport.current;
@@ -73,7 +89,7 @@ export function GalleryCarousel({ images, alt }: GalleryCarouselProps) {
       window.clearTimeout(settleTimer);
       element.removeEventListener("scroll", handleScroll);
     };
-  }, [images.length]);
+  }, [sources.length]);
 
   useEffect(() => () => window.clearTimeout(manualPauseTimer.current), []);
 
@@ -81,8 +97,8 @@ export function GalleryCarousel({ images, alt }: GalleryCarouselProps) {
     <div ref={viewport} className="gallery-carousel__viewport" tabIndex={0} aria-label={alt} onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerCancel={() => setPaused(false)}>
       <div className="gallery-carousel__track">
         {galleryImages.map((src, index) => {
-          const duplicate = index >= images.length;
-          return <figure className="gallery-carousel__slide" key={`${src}-${index}`} aria-hidden={duplicate} ref={index === 0 ? firstSlide : index === images.length ? duplicateStart : undefined}><Image src={src} alt={duplicate ? "" : `${alt} ${index + 1}`} fill sizes="(max-width: 720px) 84vw, (max-width: 1100px) 43vw, 25vw" /></figure>;
+          const duplicate = index >= sources.length;
+          return <figure className="gallery-carousel__slide" key={`${src}-${index}`} aria-hidden={duplicate} ref={index === 0 ? firstSlide : index === sources.length ? duplicateStart : undefined}><img src={src} alt={duplicate ? "" : `${alt} ${index + 1}`} loading={index < 3 ? "eager" : "lazy"} /></figure>;
         })}
       </div>
     </div>
