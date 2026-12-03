@@ -53,6 +53,13 @@ export type DbSpecialMenu = {
   created_at: string;
 };
 
+export type DbSpecialMenuSettings = {
+  id: number;
+  subtitle_pt: string;
+  subtitle_en: string;
+  updated_at: string;
+};
+
 function ensureConfig() {
   if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error("Supabase não está configurado.");
 }
@@ -114,6 +121,16 @@ export async function getPublicSpecialMenus() {
     cache: "no-store",
   });
   return parseResponse<DbSpecialMenu[]>(response);
+}
+
+export async function getPublicSpecialMenuSettings() {
+  ensureConfig();
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/special_menu_settings?select=*&id=eq.1&limit=1`, {
+    headers: publicHeaders(),
+    cache: "no-store",
+  });
+  const rows = await parseResponse<DbSpecialMenuSettings[]>(response);
+  return rows[0] ?? null;
 }
 
 export async function cmsSelect<T>(table: string, token: string, query = "select=*") {
