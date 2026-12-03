@@ -392,9 +392,6 @@ export function AdminPanel() {
             <p>Gestão Faina</p>
             <h2>Ementa e galeria, sempre atualizadas.</h2>
           </div>
-          <div className="cms-login-pattern">
-            <Image src="/images/brand/patterns/faina-azulejo-strip.png" alt="" fill sizes="48vw" />
-          </div>
         </div>
 
         <div className="cms-login-panel">
