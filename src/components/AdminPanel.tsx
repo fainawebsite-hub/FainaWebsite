@@ -328,7 +328,17 @@ export function AdminPanel() {
     {tab === "menu" ? <section className="cms-workspace">
       <aside className="cms-sidebar">
         <h2>Categorias</h2>
-        {categories.map((category) => <button key={category.id} className={selectedCategory === category.id ? "active" : ""} onClick={() => setSelectedCategory(category.id)}>{category.name_pt}</button>)}
+
+        <label className="cms-category-select">
+          <span>Escolher categoria</span>
+          <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}>
+            {categories.map((category) => <option key={category.id} value={category.id}>{category.name_pt}</option>)}
+          </select>
+        </label>
+
+        <div className="cms-category-list">
+          {categories.map((category) => <button key={category.id} className={selectedCategory === category.id ? "active" : ""} onClick={() => setSelectedCategory(category.id)}>{category.name_pt}</button>)}
+        </div>
       </aside>
 
       <div className="cms-content">
