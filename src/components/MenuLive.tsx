@@ -24,9 +24,7 @@ export function MenuLive({ locale, fallback }: { locale: MenuLocale; fallback: M
             .sort((a, b) => a.sort_order - b.sort_order)
             .map((item) => ({
               name: { pt: item.name_pt, en: item.name_en || item.name_pt },
-              description: { pt: item.description_pt ?? "", en: item.description_en ?? "" },
               price: item.price,
-              featured: item.is_featured,
               available: item.is_active,
             })),
         }));
@@ -56,10 +54,7 @@ export function MenuLive({ locale, fallback }: { locale: MenuLocale; fallback: M
           </div></header>
           <ul>
             {category.items.filter((item) => item.available).map((item) => <li key={item.name.pt}>
-              <span>
-                {item.name[locale]}
-                {item.description?.[locale] ? <small className="menu-item-description">{item.description[locale]}</small> : null}
-              </span>
+              <span>{item.name[locale]}</span>
               <strong>{item.price}</strong>
             </li>)}
           </ul>
