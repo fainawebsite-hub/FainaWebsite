@@ -1,0 +1,168 @@
+export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+export const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+
+export type CmsSession = {
+  access_token: string;
+  refresh_token?: string;
+  expires_in?: number;
+  user?: { email?: string };
+};
+
+export type DbMenuCategory = {
+  id: string;
+  slug: string;
+  name_pt: string;
+  name_en: string;
+  intro_pt: string;
+  intro_en: string;
+  availability_pt: string | null;
+  availability_en: string | null;
+  sort_order: number;
+  is_active: boolean;
+};
+
+export type DbMenuItem = {
+  id: string;
+  category_id: string;
+  name_pt: string;
+  name_en: string;
+  description_pt: string | null;
+  description_en: string | null;
+  price: string;
+  sort_order: number;
+  is_featured: boolean;
+  is_active: boolean;
+};
+
+export type DbGalleryImage = {
+  id: string;
+  storage_path: string | null;
+  image_url: string | null;
+  alt_pt: string;
+  alt_en: string;
+  sort_order: number;
+  is_active: boolean;
+};
+
+function ensureConfig() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error("Supabase não está configurado.");
+}
+
+function publicHeaders(): Record<string, string> {
+  ensureConfig();
+  return { apikey: SUPABASE_KEY, "Content-Type": "application/json" };
+}
+
+function authHeaders(token: string): Record<string, string> {
+  return { ...publicHeaders(), Authorization: `Bearer ${token}` };
+}
+
+async function parseResponse<T>(response: Response): Promise<T> {
+  const body = await response.text();
+  const data = body ? JSON.parse(body) : null;
+  if (!response.ok) {
+    const message = data?.message || data?.msg || data?.error_description || data?.error || "Pedido falhou.";
+    throw new Error(message);
+  }
+  return data as T;
+}
+
+export async function signIn(email: string, password: string) {
+  ensureConfig();
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: publicHeaders(),
+    body: JSON.stringify({ email, password }),
+  });
+  return parseResponse<CmsSession>(response);
+}
+
+export async function signUp(email: string, password: string) {
+  ensureConfig();
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+    method: "POST",
+    headers: publicHeaders(),
+    body: JSON.stringify({ email, password }),
+  });
+  return parseResponse<{ user?: { email?: string }; session?: CmsSession | null }>(response);
+}
+
+export async function getPublicMenu() {
+  ensureConfig();
+  const [categoriesResponse, itemsResponse] = await Promise.all([
+    fetch(`${SUPABASE_URL}/rest/v1/menu_categories?select=*&is_active=eq.true&order=sort_order.asc`, { headers: publicHeaders(), cache: "no-store" }),
+    fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&is_active=eq.true&order=sort_order.asc`, { headers: publicHeaders(), cache: "no-store" }),
+  ]);
+  return {
+    categories: await parseResponse<DbMenuCategory[]>(categoriesResponse),
+    items: await parseResponse<DbMenuItem[]>(itemsResponse),
+  };
+}
+
+export async function getPublicGallery() {
+  ensureConfig();
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/gallery_images?select=*&is_active=eq.true&order=sort_order.asc`, {
+    headers: publicHeaders(),
+    cache: "no-store",
+  });
+  return parseResponse<DbGalleryImage[]>(response);
+}
+
+export async function cmsSelect<T>(table: string, token: string, query = "select=*") {
+  ensureConfig();
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+    headers: authHeaders(token),
+    cache: "no-store",
+  });
+  return parseResponse<T>(response);
+}
+
+export async function cmsInsert<T>(table: string, token: string, payload: unknown) {
+  ensureConfig();
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+    method: "POST",
+    headers: { ...authHeaders(token), Prefer: "return=representation" },
+    body: JSON.stringify(payload),
+  });
+  return parseResponse<T>(response);
+}
+
+export async function cmsUpdate<T>(table: string, id: string, token: string, payload: unknown) {
+  ensureConfig();
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { ...authHeaders(token), Prefer: "return=representation" },
+    body: JSON.stringify(payload),
+  });
+  return parseResponse<T>(response);
+}
+
+export async function cmsDelete(table: string, id: string, token: string) {
+  ensureConfig();
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  if (!response.ok) await parseResponse(response);
+}
+
+export async function uploadGalleryImage(file: File, token: string) {
+  ensureConfig();
+  const safe = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-");
+  const path = `${Date.now()}-${safe}`;
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/gallery/${path}`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": file.type || "application/octet-stream",
+      "x-upsert": "false",
+    },
+    body: file,
+  });
+  await parseResponse(response);
+  return {
+    storage_path: path,
+    image_url: `${SUPABASE_URL}/storage/v1/object/public/gallery/${path}`,
+  };
+}
