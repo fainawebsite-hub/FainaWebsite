@@ -1,4 +1,5 @@
 import { Mail, Phone } from "lucide-react";
+import { ChristmasMenus } from "@/components/ChristmasMenus";
 import { ContentPage } from "@/components/ContentPage";
 import { business } from "@/content/business";
 import { images } from "@/content/images";
@@ -14,9 +15,10 @@ export function ChristmasPage({ locale }: { locale: Locale }) {
     benefitsTitle: "Tudo o que precisa para celebrar",
     benefitsText: "Da reunião em família ao jantar de empresa, fale diretamente com a nossa equipa e prepare a sua celebração de Natal na Faina.",
     finalEyebrow: "Reserve com antecedência",
-    finalTitle: "Fale connosco sobre o seu jantar de Natal",
-    finalText: "Indique-nos a data pretendida, o número de pessoas e o tipo de celebração. A equipa da Faina confirma consigo a disponibilidade e as opções para o grupo.",
-    request: "Pedir informações", contact: "Contactar a Faina", contacts: "Ver contactos", reserve: "Reservar mesa",
+    finalTitle: "Reserve o seu jantar de Natal",
+    finalText: "De terça-feira a sábado, até ao final de dezembro.",
+    finalNote: "Exceto dias 24, 25 e 31 de dezembro.",
+    request: "Pedir informações", reserve: "Reservar", christmasPhone: "927 401 234",
   } : {
     heroEyebrow: "Christmas at Faina",
     heroTitle: "The taste of Christmas in Praia da Vagueira",
@@ -25,9 +27,10 @@ export function ChristmasPage({ locale }: { locale: Locale }) {
     benefitsTitle: "Everything you need to celebrate",
     benefitsText: "From a family gathering to a company dinner, speak directly with our team and plan your Christmas celebration at Faina.",
     finalEyebrow: "Book ahead",
-    finalTitle: "Talk to us about your Christmas dinner",
-    finalText: "To organise your Christmas dinner at Faina, tell us your preferred date, number of guests and type of celebration. Our team will confirm availability and options for the group with you.",
-    request: "Request information", contact: "Contact Faina", contacts: "View contact details", reserve: "Book a table",
+    finalTitle: "Book your Christmas dinner",
+    finalText: "Tuesday to Saturday, until the end of December.",
+    finalNote: "Except 24, 25 and 31 December.",
+    request: "Request information", reserve: "Book", christmasPhone: "927 401 234",
   };
   const benefits = pt ? [
     ["À mesa", "Grupos e celebrações", "Família, amigos e equipas encontram na Faina um espaço para celebrar o Natal à mesa, na Praia da Vagueira."],
@@ -58,7 +61,8 @@ export function ChristmasPage({ locale }: { locale: Locale }) {
           <div className="christmas-benefits__intro"><p className="eyebrow">{copy.benefitsEyebrow}</p><h2>{copy.benefitsTitle}</h2><p>{copy.benefitsText}</p></div>
           <div className="christmas-benefits__grid">{benefits.map(([eyebrow, title, text]) => <article key={title}><p className="christmas-benefits__eyebrow">{eyebrow}</p><h3>{title}</h3><p>{text}</p></article>)}</div>
         </section>
-        <section className="information-cta christmas-final-cta"><div className="section-shell"><p className="eyebrow eyebrow--gold">{copy.finalEyebrow}</p><h2>{copy.finalTitle}</h2><p>{copy.finalText}</p><div><a className="button button--gold christmas-button-icon" href={"mailto:" + business.email}><Mail />{copy.contact}</a><a className="text-link text-link--light christmas-link-icon" href={"tel:" + business.phone}><Phone />{business.displayPhone}</a><a className="text-link text-link--light" href={business.reservationUrl} target="_blank" rel="noreferrer">{copy.reserve}</a></div></div></section>
+        <ChristmasMenus locale={locale} menus={images.christmasPage.menus} />
+        <section className="information-cta christmas-final-cta"><div className="section-shell"><p className="eyebrow eyebrow--gold">{copy.finalEyebrow}</p><h2>{copy.finalTitle}</h2><p>{copy.finalText}</p><p className="christmas-final-cta__note">{copy.finalNote}</p><div><a className="text-link text-link--light christmas-link-icon" href="tel:+351927401234"><Phone />{copy.christmasPhone}</a><a className="button button--gold" href={business.reservationUrl} target="_blank" rel="noreferrer">{copy.reserve}</a></div></div></section>
       </div>
     </ContentPage>
   );
