@@ -19,7 +19,17 @@ export const images = {
     entrance: "/images/pages/about/Faina Space Entrance.png",
   },
   groups: { hero: "/images/pages/groups/groups-hero.png" },
-  christmasPage: { hero: "/images/pages/christmas/christmas-hero.jpg", poster: "/images/pages/christmas/Faina Christmas Dinner Poster.png", table: "/images/pages/christmas/christmas-table.jpg" },
+  christmasPage: {
+    hero: "/images/pages/christmas/christmas-hero.jpg",
+    poster: "/images/pages/christmas/Faina Christmas Dinner Poster.png",
+    table: "/images/pages/christmas/christmas-table.jpg",
+    menus: [
+      "/images/pages/christmas/faina-menu-natal-1.jpeg",
+      "/images/pages/christmas/faina-menu-natal-2.jpeg",
+      "/images/pages/christmas/faina-menu-natal-3.jpeg",
+      "/images/pages/christmas/Fina-menu-natal-4.jpeg",
+    ],
+  },
   // Existing component aliases, all resolved to the organised page folders above.
   logo: "/images/brand/logo/faina-logo.png",
   tileRail: "/images/brand/patterns/faina-azulejo-strip.png",

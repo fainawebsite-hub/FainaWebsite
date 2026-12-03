@@ -575,6 +575,21 @@ h3 { line-height: 1; }
 .christmas-benefits__eyebrow { color: #ffcc53; font-size: .7rem; font-weight: 800; letter-spacing: .14em; margin: 0 0 24px; text-transform: uppercase; }
 .christmas-benefits__grid h3 { color: #fff; font-size: clamp(1.75rem, 2.4vw, 2.3rem); line-height: 1; margin: 0 0 14px; }
 .christmas-benefits__grid article > p:last-child { color: rgba(255,255,255,.88); line-height: 1.6; margin: 0; }
+.christmas-menus { background: var(--faina-white); padding-block: clamp(72px, 8vw, 112px); }
+.christmas-menus__intro { margin: 0 auto clamp(32px, 4vw, 48px); max-width: 640px; text-align: center; }
+.christmas-menus__intro h2 { color: var(--faina-blue); font-size: clamp(2.6rem, 4.6vw, 4.6rem); line-height: 1.02; margin-bottom: 16px; }
+.christmas-menus__intro p { color: var(--faina-blue); line-height: 1.65; margin: 0; }
+.christmas-menus__grid { display: grid; gap: clamp(20px, 2.8vw, 34px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.christmas-menu-card { appearance: none; background: var(--faina-white); border: 1px solid rgba(0,44,93,.14); box-shadow: 0 10px 26px rgba(0,44,93,.1); cursor: zoom-in; display: block; overflow: hidden; padding: 0; transition: box-shadow .2s ease, transform .2s ease; width: 100%; }
+.christmas-menu-card:hover { box-shadow: 0 16px 34px rgba(0,44,93,.18); transform: translateY(-3px); }
+.christmas-menu-card:focus-visible { outline: 3px solid var(--faina-gold); outline-offset: 4px; }
+.christmas-menu-card img { display: block; height: auto; width: 100%; }
+.christmas-menu-dialog { align-items: center; background: rgba(0,20,47,.9); cursor: zoom-out; display: flex; inset: 0; justify-content: center; padding: 24px; position: fixed; z-index: 100; }
+.christmas-menu-dialog__content { cursor: default; max-height: calc(100vh - 48px); max-width: min(90vw, 820px); position: relative; }
+.christmas-menu-dialog__content img { display: block; height: auto; max-height: calc(100vh - 48px); max-width: 100%; object-fit: contain; width: auto; }
+.christmas-menu-dialog__close { align-items: center; background: var(--faina-white); border: 0; border-radius: 50%; color: var(--faina-blue); cursor: pointer; display: inline-flex; height: 44px; justify-content: center; position: absolute; right: 12px; top: 12px; width: 44px; z-index: 1; }
+.christmas-menu-dialog__close:hover { background: var(--faina-gold); }
+.christmas-menu-dialog__close:focus-visible { outline: 3px solid var(--faina-gold); outline-offset: 3px; }
 .christmas-final-cta { background: #002c5d; padding-block: 80px; }
 @media (min-width: 769px) {
   .christmas-final-cta {
@@ -585,6 +600,7 @@ h3 { line-height: 1; }
   }
 }
 .christmas-final-cta h2 { font-size: clamp(3rem, 4.6vw, 4.5rem); line-height: .99; max-width: 13ch; }
+.christmas-final-cta__note { font-size: .9rem; margin-top: 8px !important; opacity: .84; }
 .christmas-final-cta > div > div { gap: 24px 30px; }
 @media (max-width: 920px) {
   .page-hero--christmas { align-items: stretch; display: flex; flex-direction: column; gap: 38px; padding-block: 56px 64px; }
@@ -604,6 +620,11 @@ h3 { line-height: 1; }
   .christmas-benefits__grid { gap: 16px; grid-template-columns: 1fr; }
   .christmas-benefits__grid article { min-height: 0; padding: 28px 24px; }
   .christmas-benefits__eyebrow { margin-bottom: 20px; }
+  .christmas-menus { padding-block: 64px 72px; }
+  .christmas-menus__intro { margin-bottom: 30px; }
+  .christmas-menus__grid { grid-template-columns: 1fr; }
+  .christmas-menu-dialog { padding: 16px; }
+  .christmas-menu-dialog__content, .christmas-menu-dialog__content img { max-height: calc(100vh - 32px); }
   .christmas-final-cta { padding-block: 64px; }
   .christmas-final-cta h2 { font-size: clamp(2.55rem, 11vw, 3.65rem); }
   .christmas-final-cta > div > div { align-items: flex-start; flex-direction: column; gap: 18px; }
