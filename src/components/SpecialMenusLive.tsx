@@ -29,8 +29,8 @@ export function SpecialMenusLive({ locale }: { locale: Locale }) {
   return <section className="special-menus-public">
     <div className="section-shell">
       <header className="special-menus-public__header">
-        <p className="eyebrow">{isPt ? "Menus especiais" : "Special menus"}</p>
-        <h2>{isPt ? "À mesa, por tempo limitado" : "At the table, for a limited time"}</h2>
+        <p className="eyebrow">Faina Restaurante</p>
+        <h2>{isPt ? "Menu especial" : "Special menu"}</h2>
         <p>{isPt
           ? "Consulte aqui os menus especiais atualmente disponíveis no Faina."
           : "Explore the special menus currently available at Faina."}</p>
