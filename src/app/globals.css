@@ -923,22 +923,6 @@ h3 { line-height: 1; }
   max-width: 9ch;
 }
 
-.cms-login-pattern {
-  height: 42px;
-  left: 0;
-  opacity: .94;
-  overflow: hidden;
-  position: absolute;
-  right: 0;
-  top: 0;
-  z-index: 3;
-}
-
-.cms-login-pattern img {
-  object-fit: cover;
-  object-position: center;
-}
-
 .cms-login-panel {
   align-items: center;
   background: #fff;
@@ -1115,10 +1099,6 @@ h3 { line-height: 1; }
 @media (max-width: 560px) {
   .cms-login-visual {
     min-height: 220px;
-  }
-
-  .cms-login-pattern {
-    height: 28px;
   }
 
   .cms-login-visual__content {
