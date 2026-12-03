@@ -7,13 +7,16 @@ import {
   type DbGalleryImage,
   type DbMenuCategory,
   type DbMenuItem,
+  type DbSpecialMenu,
   cmsDelete,
   cmsInsert,
   cmsSelect,
   cmsUpdate,
   signIn,
   uploadGalleryImage,
+  uploadSpecialMenuFile,
   deleteGalleryAsset,
+  deleteSpecialMenuAsset,
 } from "@/lib/supabase-api";
 
 const SESSION_KEY = "faina-cms-session";
@@ -38,10 +41,11 @@ export function AdminPanel() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<"menu" | "gallery">("menu");
+  const [tab, setTab] = useState<"menu" | "gallery" | "special">("menu");
   const [categories, setCategories] = useState<DbMenuCategory[]>([]);
   const [items, setItems] = useState<DbMenuItem[]>([]);
   const [gallery, setGallery] = useState<DbGalleryImage[]>([]);
+  const [specialMenus, setSpecialMenus] = useState<DbSpecialMenu[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [confirmAction, setConfirmAction] = useState<ConfirmState | null>(null);
@@ -70,14 +74,16 @@ export function AdminPanel() {
 
   const loadData = async (accessToken = token) => {
     if (!accessToken) return;
-    const [cats, menuItems, galleryItems] = await Promise.all([
+    const [cats, menuItems, galleryItems, specialMenuItems] = await Promise.all([
       cmsSelect<DbMenuCategory[]>("menu_categories", accessToken, "select=*&order=sort_order.asc"),
       cmsSelect<DbMenuItem[]>("menu_items", accessToken, "select=*&order=sort_order.asc"),
       cmsSelect<DbGalleryImage[]>("gallery_images", accessToken, "select=*&order=sort_order.asc"),
+      cmsSelect<DbSpecialMenu[]>("special_menus", accessToken, "select=*&order=sort_order.asc"),
     ]);
     setCategories(cats);
     setItems(menuItems);
     setGallery(galleryItems);
+    setSpecialMenus(specialMenuItems);
     setSelectedCategory((current) => current || cats[0]?.id || "");
   };
 
@@ -335,6 +341,124 @@ export function AdminPanel() {
     }
   };
 
+  const uploadSpecialMenus = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+
+    const selected = Array.from(files);
+    if (selected.length > 4) {
+      failFeedback(new Error("Pode selecionar no máximo 4 ficheiros de cada vez."), "Selecione até 4 ficheiros.");
+      return;
+    }
+
+    const activeCount = specialMenus.filter((menu) => menu.is_active).length;
+    if (activeCount + selected.length > 4) {
+      failFeedback(
+        new Error(`Já existem ${activeCount} menus ativos. Só podem existir até 4 ao mesmo tempo.`),
+        "Limite de 4 menus ativos atingido.",
+      );
+      return;
+    }
+
+    setBusy(true);
+    const createdRows: DbSpecialMenu[] = [];
+    try {
+      for (let index = 0; index < selected.length; index += 1) {
+        const file = selected[index];
+        setFeedback({ type: "loading", text: `A carregar menu ${index + 1} de ${selected.length}...` });
+        const uploaded = await uploadSpecialMenuFile(file, token);
+        const title = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || "Menu especial";
+        const created = await cmsInsert<DbSpecialMenu[]>("special_menus", token, {
+          ...uploaded,
+          title_pt: title,
+          title_en: title,
+          sort_order: specialMenus.length + createdRows.length,
+          is_active: true,
+        });
+        createdRows.push(...created);
+      }
+
+      setSpecialMenus((current) => [...current, ...createdRows]);
+      finishFeedback(createdRows.length === 1 ? "Menu especial adicionado." : `${createdRows.length} menus especiais adicionados.`);
+    } catch (error) {
+      await loadData().catch(() => undefined);
+      failFeedback(error, "Erro ao carregar os menus especiais.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveSpecialMenu = async (menu: DbSpecialMenu) => {
+    setBusy(true);
+    startFeedback("A guardar menu especial...");
+    try {
+      await cmsUpdate("special_menus", menu.id, token, {
+        title_pt: menu.title_pt,
+        title_en: menu.title_en,
+        is_active: menu.is_active,
+        sort_order: menu.sort_order,
+      });
+      finishFeedback("Menu especial guardado.");
+    } catch (error) {
+      await loadData().catch(() => undefined);
+      failFeedback(error, "Erro ao guardar o menu especial.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeSpecialMenu = async (menu: DbSpecialMenu) => {
+    setBusy(true);
+    startFeedback("A eliminar menu especial...");
+    try {
+      await deleteSpecialMenuAsset(menu, token);
+      setSpecialMenus((current) => current.filter((entry) => entry.id !== menu.id));
+      finishFeedback("Menu especial eliminado.");
+    } catch (error) {
+      failFeedback(error, "Erro ao eliminar o menu especial.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const requestRemoveSpecialMenu = (menu: DbSpecialMenu) => {
+    setConfirmAction({
+      title: "Eliminar menu especial?",
+      text: `Tem a certeza de que pretende eliminar “${menu.title_pt || "este menu"}”? Esta ação não pode ser anulada.`,
+      confirmLabel: "Eliminar menu",
+      action: () => {
+        setConfirmAction(null);
+        void removeSpecialMenu(menu);
+      },
+    });
+  };
+
+  const moveSpecialMenu = async (menu: DbSpecialMenu, direction: -1 | 1) => {
+    const ordered = [...specialMenus].sort((a, b) => a.sort_order - b.sort_order);
+    const index = ordered.findIndex((entry) => entry.id === menu.id);
+    const target = index + direction;
+    if (target < 0 || target >= ordered.length) return;
+
+    const other = ordered[target];
+    const a = { ...menu, sort_order: other.sort_order };
+    const b = { ...other, sort_order: menu.sort_order };
+
+    setBusy(true);
+    startFeedback("A alterar ordem...");
+    try {
+      setSpecialMenus((current) => current.map((entry) => entry.id === a.id ? a : entry.id === b.id ? b : entry));
+      await Promise.all([
+        cmsUpdate("special_menus", a.id, token, { sort_order: a.sort_order }),
+        cmsUpdate("special_menus", b.id, token, { sort_order: b.sort_order }),
+      ]);
+      finishFeedback("Ordem atualizada.");
+    } catch (error) {
+      await loadData().catch(() => undefined);
+      failFeedback(error, "Erro ao alterar a ordem.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const feedbackUi = feedback ? <div className="cms-overlay" role="status" aria-live="polite">
     <div className="cms-feedback-card">
       <div className={`cms-feedback-icon cms-feedback-icon--${feedback.type}`}>
@@ -374,7 +498,7 @@ export function AdminPanel() {
           <div className="cms-login-visual__content">
             <span className="cms-login-visual__line" />
             <p>Gestão Faina</p>
-            <h2>Ementa e galeria, sempre atualizadas.</h2>
+            <h2>Ementa, menus especiais e galeria, sempre atualizados.</h2>
           </div>
         </div>
 
@@ -387,7 +511,7 @@ export function AdminPanel() {
             <div className="cms-login-copy">
               <p className="cms-login-kicker">Área reservada</p>
               <h1>Bem-vinda</h1>
-              <p>Entre para gerir a ementa e a galeria do website.</p>
+              <p>Entre para gerir a ementa, os menus especiais e a galeria do website.</p>
             </div>
 
             <div className="cms-login-form">
@@ -428,6 +552,7 @@ export function AdminPanel() {
 
     <nav className="cms-tabs" aria-label="Áreas de gestão">
       <button className={tab === "menu" ? "active" : ""} onClick={() => setTab("menu")}>Ementa</button>
+      <button className={tab === "special" ? "active" : ""} onClick={() => setTab("special")}>Menus especiais</button>
       <button className={tab === "gallery" ? "active" : ""} onClick={() => setTab("gallery")}>Galeria</button>
     </nav>
 
@@ -482,6 +607,58 @@ export function AdminPanel() {
           </article>)}
         </div>
       </div>
+    </section> : tab === "special" ? <section className="cms-special-menus">
+      <div className="cms-section-title">
+        <div>
+          <p className="eyebrow">Menus especiais</p>
+          <h2>Menus temporários</h2>
+          <p className="cms-section-help">PDF, JPG ou PNG. Máximo de 4 menus visíveis em simultâneo.</p>
+        </div>
+        <label className="button button--gold cms-upload">
+          + Adicionar menu
+          <input
+            type="file"
+            accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"
+            multiple
+            onChange={(e) => {
+              void uploadSpecialMenus(e.target.files);
+              e.currentTarget.value = "";
+            }}
+            disabled={busy}
+          />
+        </label>
+      </div>
+
+      {specialMenus.length === 0 ? <div className="cms-empty-state">
+        <strong>Ainda não existem menus especiais.</strong>
+        <p>Adicione um PDF, JPG ou PNG quando precisar de publicar um menu temporário.</p>
+      </div> : <div className="cms-special-grid">
+        {[...specialMenus].sort((a, b) => a.sort_order - b.sort_order).map((menu, index, ordered) => <article className="cms-card cms-special-card" key={menu.id}>
+          <div className="cms-special-preview">
+            {menu.file_type === "application/pdf"
+              ? <a href={menu.file_url} target="_blank" rel="noreferrer" className="cms-pdf-preview"><span>PDF</span><strong>Ver ficheiro</strong></a>
+              : <a href={menu.file_url} target="_blank" rel="noreferrer"><img src={menu.file_url} alt={menu.title_pt || "Menu especial"} /></a>}
+          </div>
+
+          <div className="cms-card-heading cms-special-heading">
+            <span className="cms-file-type">{menu.file_type === "application/pdf" ? "PDF" : menu.file_type === "image/png" ? "PNG" : "JPG"}</span>
+            <div className="cms-order">
+              <button type="button" onClick={() => moveSpecialMenu(menu, -1)} disabled={busy || index === 0}>↑</button>
+              <button type="button" onClick={() => moveSpecialMenu(menu, 1)} disabled={busy || index === ordered.length - 1}>↓</button>
+            </div>
+          </div>
+
+          <label>Título PT<input value={menu.title_pt} onChange={(e) => setSpecialMenus((current) => current.map((entry) => entry.id === menu.id ? { ...entry, title_pt: e.target.value } : entry))} /></label>
+          <label>Título EN<input value={menu.title_en} onChange={(e) => setSpecialMenus((current) => current.map((entry) => entry.id === menu.id ? { ...entry, title_en: e.target.value } : entry))} /></label>
+          <label className="cms-toggle"><input type="checkbox" checked={menu.is_active} onChange={(e) => setSpecialMenus((current) => current.map((entry) => entry.id === menu.id ? { ...entry, is_active: e.target.checked } : entry))} /> Visível no site</label>
+
+          <div className="cms-gallery-actions">
+            <button className="button button--ink" type="button" onClick={() => saveSpecialMenu(menu)} disabled={busy}>Guardar</button>
+            <a className="cms-special-open" href={menu.file_url} target="_blank" rel="noreferrer">Abrir ficheiro</a>
+            <button className="cms-danger cms-danger--button" type="button" onClick={() => requestRemoveSpecialMenu(menu)} disabled={busy}>Eliminar menu</button>
+          </div>
+        </article>)}
+      </div>}
     </section> : <section className="cms-gallery">
       <div className="cms-section-title">
         <div><p className="eyebrow">Galeria</p><h2>Fotografias do website</h2></div>
