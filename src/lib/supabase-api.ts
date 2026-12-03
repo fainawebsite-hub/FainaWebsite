@@ -163,3 +163,22 @@ export async function uploadGalleryImage(file: File, token: string) {
     image_url: `${SUPABASE_URL}/storage/v1/object/public/gallery/${path}`,
   };
 }
+
+
+export async function deleteGalleryAsset(image: DbGalleryImage, token: string) {
+  await cmsDelete("gallery_images", image.id, token);
+
+  if (!image.storage_path) return;
+
+  try {
+    const response = await fetch(`${SUPABASE_URL}/storage/v1/object/gallery`, {
+      method: "DELETE",
+      headers: authHeaders(token),
+      body: JSON.stringify({ prefixes: [image.storage_path] }),
+    });
+    if (!response.ok) await parseResponse(response);
+  } catch {
+    // The gallery record is already removed from the website.
+    // A storage cleanup failure must not restore a deleted gallery image.
+  }
+}
