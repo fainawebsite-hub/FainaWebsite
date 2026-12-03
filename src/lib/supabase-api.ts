@@ -26,11 +26,8 @@ export type DbMenuItem = {
   category_id: string;
   name_pt: string;
   name_en: string;
-  description_pt: string | null;
-  description_en: string | null;
   price: string;
   sort_order: number;
-  is_featured: boolean;
   is_active: boolean;
 };
 
