@@ -22,7 +22,7 @@ const DEFAULT_ADMIN_EMAIL = ADMIN_EMAILS[0];
 
 export function AdminPanel() {
   const [session, setSession] = useState<CmsSession | null>(null);
-  const [email, setEmail] = useState(DEFAULT_ADMIN_EMAIL);
+  const [email, setEmail] = useState<string>(DEFAULT_ADMIN_EMAIL);
   const [password, setPassword] = useState("");
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [message, setMessage] = useState("");
