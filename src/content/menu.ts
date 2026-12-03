@@ -1,10 +1,10 @@
 export type MenuLocale = "pt" | "en";
 export type LocalizedText = Record<MenuLocale, string>;
-export type MenuItem = { category: LocalizedText; name: LocalizedText; description?: LocalizedText; price: string; featured: boolean; available: boolean };
+export type MenuItem = { category: LocalizedText; name: LocalizedText; price: string; available: boolean };
 export type MenuCategory = { id: string; title: LocalizedText; intro: LocalizedText; availability?: LocalizedText; items: Omit<MenuItem, "category">[] };
 
 const text = (pt: string, en: string): LocalizedText => ({ pt, en });
-const item = (pt: string, en: string, price: string, featured = false) => ({ name: text(pt, en), price, featured, available: true });
+const item = (pt: string, en: string, price: string, _legacyFeatured = false) => ({ name: text(pt, en), price, available: true });
 
 // Preços transcritos da carta física da Faina em novembro de 2026.
 // Confirmar preços e disponibilidade com o restaurante antes de produção.
