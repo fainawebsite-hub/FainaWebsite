@@ -14,11 +14,24 @@ import {
   signIn,
   signUp,
   uploadGalleryImage,
+  deleteGalleryAsset,
 } from "@/lib/supabase-api";
 
 const SESSION_KEY = "faina-cms-session";
 const ADMIN_EMAILS = ["fainawebsite@gmail.com", "restaurantefaina@gmail.com"] as const;
 const DEFAULT_ADMIN_EMAIL = ADMIN_EMAILS[0];
+
+type FeedbackState = {
+  type: "loading" | "success" | "error";
+  text: string;
+};
+
+type ConfirmState = {
+  title: string;
+  text: string;
+  confirmLabel: string;
+  action: () => void;
+};
 
 export function AdminPanel() {
   const [session, setSession] = useState<CmsSession | null>(null);
@@ -32,8 +45,23 @@ export function AdminPanel() {
   const [items, setItems] = useState<DbMenuItem[]>([]);
   const [gallery, setGallery] = useState<DbGalleryImage[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [feedback, setFeedback] = useState<FeedbackState | null>(null);
+  const [confirmAction, setConfirmAction] = useState<ConfirmState | null>(null);
 
   const token = session?.access_token ?? "";
+
+  const startFeedback = (text: string) => setFeedback({ type: "loading", text });
+
+  const finishFeedback = (text: string) => {
+    setFeedback({ type: "success", text });
+    window.setTimeout(() => setFeedback(null), 1400);
+  };
+
+  const failFeedback = (error: unknown, fallback: string) => {
+    const text = error instanceof Error ? error.message : fallback;
+    setFeedback({ type: "error", text });
+    window.setTimeout(() => setFeedback(null), 2600);
+  };
 
   useEffect(() => {
     try {
@@ -67,6 +95,7 @@ export function AdminPanel() {
   const doAuth = async () => {
     setBusy(true);
     setMessage("");
+    startFeedback(authMode === "signin" ? "A iniciar sessão..." : "A criar acesso...");
     try {
       if (!ADMIN_EMAILS.includes(email.trim().toLowerCase() as (typeof ADMIN_EMAILS)[number])) {
         throw new Error("Este email não está autorizado para gerir o website.");
@@ -77,18 +106,23 @@ export function AdminPanel() {
         if (result.session) {
           localStorage.setItem(SESSION_KEY, JSON.stringify(result.session));
           setSession(result.session);
-          setMessage("Acesso criado com sucesso.");
+          setMessage("");
+          finishFeedback("Acesso criado com sucesso.");
         } else {
           setMessage("Acesso criado. Confirme o email recebido e depois entre aqui.");
+          setFeedback(null);
           setAuthMode("signin");
         }
       } else {
         const result = await signIn(email.trim(), password);
         localStorage.setItem(SESSION_KEY, JSON.stringify(result));
         setSession(result);
+        finishFeedback("Sessão iniciada.");
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Não foi possível autenticar.");
+      const text = error instanceof Error ? error.message : "Não foi possível autenticar.";
+      setMessage(text);
+      failFeedback(error, "Não foi possível autenticar.");
     } finally {
       setBusy(false);
     }
@@ -108,6 +142,7 @@ export function AdminPanel() {
 
   const saveCategory = async (category: DbMenuCategory) => {
     setBusy(true);
+    startFeedback("A guardar categoria...");
     try {
       await cmsUpdate("menu_categories", category.id, token, {
         name_pt: category.name_pt,
@@ -118,9 +153,10 @@ export function AdminPanel() {
         availability_en: category.availability_en,
         is_active: category.is_active,
       });
-      setMessage("Categoria guardada.");
+      setMessage("");
+      finishFeedback("Categoria guardada.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Erro ao guardar.");
+      failFeedback(error, "Erro ao guardar a categoria.");
     } finally {
       setBusy(false);
     }
@@ -128,6 +164,7 @@ export function AdminPanel() {
 
   const saveItem = async (item: DbMenuItem) => {
     setBusy(true);
+    startFeedback("A guardar prato...");
     try {
       await cmsUpdate("menu_items", item.id, token, {
         name_pt: item.name_pt,
@@ -136,9 +173,10 @@ export function AdminPanel() {
         is_active: item.is_active,
         sort_order: item.sort_order,
       });
-      setMessage("Prato guardado.");
+      setMessage("");
+      finishFeedback("Prato guardado.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Erro ao guardar.");
+      failFeedback(error, "Erro ao guardar o prato.");
     } finally {
       setBusy(false);
     }
@@ -147,6 +185,7 @@ export function AdminPanel() {
   const addItem = async () => {
     if (!selectedCategory) return;
     setBusy(true);
+    startFeedback("A adicionar prato...");
     try {
       const created = await cmsInsert<DbMenuItem[]>("menu_items", token, {
         category_id: selectedCategory,
@@ -157,26 +196,40 @@ export function AdminPanel() {
         is_active: true,
       });
       setItems((current) => [...current, ...created]);
-      setMessage("Novo prato adicionado.");
+      setMessage("");
+      finishFeedback("Novo prato adicionado.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Erro ao adicionar.");
+      failFeedback(error, "Erro ao adicionar o prato.");
     } finally {
       setBusy(false);
     }
   };
 
   const removeItem = async (id: string) => {
-    if (!window.confirm("Eliminar este prato?")) return;
     setBusy(true);
+    startFeedback("A eliminar prato...");
     try {
       await cmsDelete("menu_items", id, token);
       setItems((current) => current.filter((item) => item.id !== id));
-      setMessage("Prato eliminado.");
+      setMessage("");
+      finishFeedback("Prato eliminado.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Erro ao eliminar.");
+      failFeedback(error, "Erro ao eliminar o prato.");
     } finally {
       setBusy(false);
     }
+  };
+
+  const requestRemoveItem = (item: DbMenuItem) => {
+    setConfirmAction({
+      title: "Eliminar prato?",
+      text: `Tem a certeza de que pretende eliminar “${item.name_pt || "este prato"}”? Esta ação não pode ser anulada.`,
+      confirmLabel: "Eliminar prato",
+      action: () => {
+        setConfirmAction(null);
+        void removeItem(item.id);
+      },
+    });
   };
 
   const moveItem = async (item: DbMenuItem, direction: -1 | 1) => {
@@ -187,16 +240,27 @@ export function AdminPanel() {
     const other = ordered[target];
     const a = { ...item, sort_order: other.sort_order };
     const b = { ...other, sort_order: item.sort_order };
-    setItems((current) => current.map((entry) => entry.id === a.id ? a : entry.id === b.id ? b : entry));
-    await Promise.all([
-      cmsUpdate("menu_items", a.id, token, { sort_order: a.sort_order }),
-      cmsUpdate("menu_items", b.id, token, { sort_order: b.sort_order }),
-    ]);
+    setBusy(true);
+    startFeedback("A alterar ordem...");
+    try {
+      setItems((current) => current.map((entry) => entry.id === a.id ? a : entry.id === b.id ? b : entry));
+      await Promise.all([
+        cmsUpdate("menu_items", a.id, token, { sort_order: a.sort_order }),
+        cmsUpdate("menu_items", b.id, token, { sort_order: b.sort_order }),
+      ]);
+      finishFeedback("Ordem atualizada.");
+    } catch (error) {
+      await loadData().catch(() => undefined);
+      failFeedback(error, "Erro ao alterar a ordem.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const uploadGallery = async (file: File | null) => {
     if (!file) return;
     setBusy(true);
+    startFeedback("A carregar fotografia...");
     try {
       const uploaded = await uploadGalleryImage(file, token);
       const created = await cmsInsert<DbGalleryImage[]>("gallery_images", token, {
@@ -207,9 +271,10 @@ export function AdminPanel() {
         is_active: true,
       });
       setGallery((current) => [...current, ...created]);
-      setMessage("Fotografia adicionada.");
+      setMessage("");
+      finishFeedback("Fotografia adicionada.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Erro no upload.");
+      failFeedback(error, "Erro ao carregar a fotografia.");
     } finally {
       setBusy(false);
     }
@@ -217,6 +282,7 @@ export function AdminPanel() {
 
   const saveGalleryImage = async (image: DbGalleryImage) => {
     setBusy(true);
+    startFeedback("A guardar fotografia...");
     try {
       await cmsUpdate("gallery_images", image.id, token, {
         alt_pt: image.alt_pt,
@@ -224,12 +290,40 @@ export function AdminPanel() {
         is_active: image.is_active,
         sort_order: image.sort_order,
       });
-      setMessage("Fotografia guardada.");
+      setMessage("");
+      finishFeedback("Fotografia guardada.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Erro ao guardar.");
+      failFeedback(error, "Erro ao guardar a fotografia.");
     } finally {
       setBusy(false);
     }
+  };
+
+  const removeGalleryImage = async (image: DbGalleryImage) => {
+    setBusy(true);
+    startFeedback("A eliminar fotografia...");
+    try {
+      await deleteGalleryAsset(image, token);
+      setGallery((current) => current.filter((entry) => entry.id !== image.id));
+      setMessage("");
+      finishFeedback("Fotografia eliminada.");
+    } catch (error) {
+      failFeedback(error, "Erro ao eliminar a fotografia.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const requestRemoveGalleryImage = (image: DbGalleryImage) => {
+    setConfirmAction({
+      title: "Eliminar fotografia?",
+      text: "Tem a certeza de que pretende eliminar esta fotografia da galeria? Esta ação não pode ser anulada.",
+      confirmLabel: "Eliminar fotografia",
+      action: () => {
+        setConfirmAction(null);
+        void removeGalleryImage(image);
+      },
+    });
   };
 
   const moveGallery = async (image: DbGalleryImage, direction: -1 | 1) => {
@@ -240,15 +334,49 @@ export function AdminPanel() {
     const other = ordered[target];
     const a = { ...image, sort_order: other.sort_order };
     const b = { ...other, sort_order: image.sort_order };
-    setGallery((current) => current.map((entry) => entry.id === a.id ? a : entry.id === b.id ? b : entry));
-    await Promise.all([
-      cmsUpdate("gallery_images", a.id, token, { sort_order: a.sort_order }),
-      cmsUpdate("gallery_images", b.id, token, { sort_order: b.sort_order }),
-    ]);
+    setBusy(true);
+    startFeedback("A alterar ordem...");
+    try {
+      setGallery((current) => current.map((entry) => entry.id === a.id ? a : entry.id === b.id ? b : entry));
+      await Promise.all([
+        cmsUpdate("gallery_images", a.id, token, { sort_order: a.sort_order }),
+        cmsUpdate("gallery_images", b.id, token, { sort_order: b.sort_order }),
+      ]);
+      finishFeedback("Ordem atualizada.");
+    } catch (error) {
+      await loadData().catch(() => undefined);
+      failFeedback(error, "Erro ao alterar a ordem.");
+    } finally {
+      setBusy(false);
+    }
   };
+
+  const feedbackUi = feedback ? <div className="cms-overlay" role="status" aria-live="polite">
+    <div className="cms-feedback-card">
+      <div className={`cms-feedback-icon cms-feedback-icon--${feedback.type}`}>
+        {feedback.type === "loading" ? <span className="cms-spinner" /> : feedback.type === "success" ? "✓" : "!"}
+      </div>
+      <strong>{feedback.type === "loading" ? "A processar" : feedback.type === "success" ? "Concluído" : "Ocorreu um erro"}</strong>
+      <p>{feedback.text}</p>
+    </div>
+  </div> : null;
+
+  const confirmUi = confirmAction ? <div className="cms-overlay cms-overlay--confirm" role="dialog" aria-modal="true" aria-labelledby="cms-confirm-title">
+    <div className="cms-confirm-card">
+      <div className="cms-confirm-icon">!</div>
+      <h2 id="cms-confirm-title">{confirmAction.title}</h2>
+      <p>{confirmAction.text}</p>
+      <div className="cms-confirm-actions">
+        <button type="button" className="button button--outline" onClick={() => setConfirmAction(null)}>Cancelar</button>
+        <button type="button" className="cms-confirm-delete" onClick={confirmAction.action}>{confirmAction.confirmLabel}</button>
+      </div>
+    </div>
+  </div> : null;
 
   if (!session) {
     return <main className="cms-login-page">
+      {feedbackUi}
+      {confirmUi}
       <section className="cms-login-shell">
         <div className="cms-login-visual" aria-hidden="true">
           <Image
@@ -310,6 +438,8 @@ export function AdminPanel() {
   }
 
   return <main className="cms-page">
+    {feedbackUi}
+    {confirmUi}
     <header className="cms-header">
       <div className="cms-header__brand">
         <Image src="/images/brand/logo/faina-logo.png" alt="Faina" width={150} height={60} />
@@ -370,7 +500,7 @@ export function AdminPanel() {
               <label>Preço<input value={item.price} onChange={(e) => setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, price: e.target.value } : entry))} placeholder="18,50 €" /></label>
               <div className="cms-checks"><label><input type="checkbox" checked={item.is_active} onChange={(e) => setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, is_active: e.target.checked } : entry))} /> Visível</label></div>
             </div>
-            <div className="cms-actions"><button type="button" className="button button--ink" onClick={() => saveItem(item)} disabled={busy}>Guardar</button><button type="button" className="cms-danger" onClick={() => removeItem(item.id)} disabled={busy}>Eliminar</button></div>
+            <div className="cms-actions"><button type="button" className="button button--ink" onClick={() => saveItem(item)} disabled={busy}>Guardar</button><button type="button" className="cms-danger" onClick={() => requestRemoveItem(item)} disabled={busy}>Eliminar</button></div>
           </article>)}
         </div>
       </div>
@@ -386,7 +516,10 @@ export function AdminPanel() {
           <label>Descrição PT<input value={image.alt_pt} onChange={(e) => setGallery((current) => current.map((entry) => entry.id === image.id ? { ...entry, alt_pt: e.target.value } : entry))} /></label>
           <label>Descrição EN<input value={image.alt_en} onChange={(e) => setGallery((current) => current.map((entry) => entry.id === image.id ? { ...entry, alt_en: e.target.value } : entry))} /></label>
           <label className="cms-toggle"><input type="checkbox" checked={image.is_active} onChange={(e) => setGallery((current) => current.map((entry) => entry.id === image.id ? { ...entry, is_active: e.target.checked } : entry))} /> Visível no site</label>
-          <button className="button button--ink" type="button" onClick={() => saveGalleryImage(image)} disabled={busy}>Guardar</button>
+          <div className="cms-gallery-actions">
+            <button className="button button--ink" type="button" onClick={() => saveGalleryImage(image)} disabled={busy}>Guardar</button>
+            <button className="cms-danger cms-danger--button" type="button" onClick={() => requestRemoveGalleryImage(image)} disabled={busy}>Eliminar fotografia</button>
+          </div>
         </article>)}
       </div>
     </section>}
