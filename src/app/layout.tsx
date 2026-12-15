@@ -36,11 +36,14 @@ export const metadata: Metadata = {
   },
 };
 
+const menuUrl = metadataUrl("/pt/ementa");
+
 const restaurantStructuredData = {
   "@context": "https://schema.org",
   "@type": "Restaurant",
   "@id": metadataUrl("/#restaurant"),
   name: business.name,
+  alternateName: "Restaurante Faina",
   url: business.url,
   description: socialMetadata.description,
   image: socialPreview.url,
@@ -56,7 +59,8 @@ const restaurantStructuredData = {
     addressCountry: business.address.addressCountry,
   },
   servesCuisine: ["Portuguese", "Seafood"],
-  hasMenu: metadataUrl("/pt/ementa"),
+  menu: menuUrl,
+  hasMenu: menuUrl,
   acceptsReservations: business.reservationUrl,
   sameAs: [business.instagram, business.facebook, business.tiktok],
 };
