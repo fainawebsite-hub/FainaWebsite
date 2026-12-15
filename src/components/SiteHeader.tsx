@@ -16,7 +16,7 @@ export function SiteHeader({ locale, nav, reserve }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const pt = locale === "pt";
   const pathname = usePathname();
-  const pairs = [["/pt","/en"],["/pt/ementa","/en/menu"],["/pt/sobre","/en/about"],["/pt/grupos-eventos","/en/groups-events"],["/pt/jantares-de-natal","/en/christmas-dinners"],["/pt/contactos","/en/contact"]];
+  const pairs = [["/pt","/en"],["/pt/ementa","/en/menu"],["/pt/sobre","/en/about"],["/pt/grupos-eventos","/en/groups-events"],["/pt/jantares-de-natal","/en/christmas-dinners"],["/pt/contactos","/en/contact"],["/pt/vagueira-a-mesa","/en/dining-in-vagueira"]];
   const currentPair = pairs.find(pair => pair.includes(pathname.replace(/\/$/, ""))) ?? pairs[0];
   useEffect(() => { const listener = () => setScrolled(window.scrollY > 20); listener(); window.addEventListener("scroll", listener, { passive: true }); return () => window.removeEventListener("scroll", listener); }, []);
   const menu = locale === "pt" ? "/pt/ementa" : "/en/menu";

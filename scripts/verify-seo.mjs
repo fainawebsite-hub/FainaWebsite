@@ -3,7 +3,7 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 const root = "out";
 const base = "https://www.fainarestaurante.com";
-const pairs = [["/pt","/en"],["/pt/ementa","/en/menu"],["/pt/sobre","/en/about"],["/pt/grupos-eventos","/en/groups-events"],["/pt/jantares-de-natal","/en/christmas-dinners"],["/pt/contactos","/en/contact"]];
+const pairs = [["/pt","/en"],["/pt/ementa","/en/menu"],["/pt/sobre","/en/about"],["/pt/grupos-eventos","/en/groups-events"],["/pt/jantares-de-natal","/en/christmas-dinners"],["/pt/contactos","/en/contact"],["/pt/vagueira-a-mesa","/en/dining-in-vagueira"]];
 const findPage = route => [join(root, route.slice(1)+".html"), join(root, route.slice(1), "index.html")].find(existsSync);
 for (const pair of pairs) for (const route of pair) {
     const file = findPage(route);
@@ -28,8 +28,8 @@ for (const pair of pairs) for (const route of pair) {
 }
 const sitemap=readFileSync(join(root,"sitemap.xml"),"utf8");
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
-assert.equal(urls.length,12,"Unexpected sitemap size");
+assert.equal(urls.length,pairs.flat().length,"Unexpected sitemap size");
 for(const route of pairs.flat()) assert.ok(urls.includes(base+route),"Sitemap missing "+route);
 assert.ok(readFileSync(join(root,"robots.txt"),"utf8").includes(base+"/sitemap.xml"),"Robots sitemap mismatch");
 assert.ok(existsSync(join(root,"404.html")),"Missing custom 404");
-console.log("SEO checks passed: 12 pages, sitemap, robots, custom 404.");
+console.log("SEO checks passed: 14 pages, sitemap, robots, custom 404.");

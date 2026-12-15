@@ -10,6 +10,7 @@ const localizedRoutes = [
   { portuguese: "/pt/grupos-eventos", english: "/en/groups-events", priority: 0.8 },
   { portuguese: "/pt/jantares-de-natal", english: "/en/christmas-dinners", priority: 0.8 },
   { portuguese: "/pt/contactos", english: "/en/contact", priority: 0.8 },
+  { portuguese: "/pt/vagueira-a-mesa", english: "/en/dining-in-vagueira", priority: 0.7 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

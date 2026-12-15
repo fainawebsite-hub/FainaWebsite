@@ -16,3 +16,6 @@ npm-debug.log*
 
 # TypeScript incremental build information
 *.tsbuildinfo
+
+# Generated website photographs
+/public/images/optimized/

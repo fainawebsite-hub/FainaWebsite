@@ -12,3 +12,14 @@
 .faina-not-found h1 { font-size: clamp(2.5rem, 6vw, 5rem); margin-block: 14px; }
 .faina-not-found__links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
 @media (max-width: 760px) { .faina-practical__grid { grid-template-columns: 1fr; } }
+
+.faina-guide { padding-block: clamp(45px, 7vw, 100px); }
+.faina-guide__article { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: clamp(24px, 6vw, 80px); margin-bottom: clamp(36px, 7vw, 90px); }
+.faina-guide__article:nth-child(even) .faina-guide__photo { order: 2; }
+.faina-guide__photo { position: relative; aspect-ratio: 4/3; overflow: hidden; }
+.faina-guide__photo img { object-fit: cover; }
+.faina-guide__article h2 { font-size: clamp(2rem,4vw,3.8rem); margin-bottom: 18px; }
+.faina-guide__article p { line-height: 1.7; margin-bottom: 18px; }
+.faina-guide__source { margin-top: 30px; font-size: .9rem; }
+.faina-guide__source a { text-decoration: underline; }
+@media (max-width:760px) { .faina-guide__article { grid-template-columns: 1fr; } .faina-guide__article:nth-child(even) .faina-guide__photo { order: 0; } }

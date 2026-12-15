@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Website bilingue do Faina Restaurante, Praia da Vagueira.",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/verify-seo.mjs",
+    "dev": "node scripts/optimize-photos.mjs && next dev",
+    "build": "node scripts/optimize-photos.mjs && next build && node scripts/verify-seo.mjs",
     "start": "next start",
     "lint": "eslint",
     "seo:verify": "node scripts/verify-seo.mjs"
