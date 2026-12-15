@@ -1,0 +1,14 @@
+.faina-practical { padding-block: clamp(42px, 6vw, 78px); color: var(--faina-blue, #002c5d); }
+.faina-practical h2 { margin: 0 0 24px; font-size: clamp(2rem, 3.5vw, 3.2rem); }
+.faina-practical__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4vw, 44px); }
+.faina-practical__grid article { border-top: 1px solid rgba(0,44,93,.2); padding-top: 20px; }
+.faina-practical__grid h3 { font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.2; margin-bottom: 12px; }
+.faina-practical__grid p { line-height: 1.65; }
+.faina-practical__grid a { text-decoration: underline; text-underline-offset: 3px; }
+.faina-practical__hours { margin: 0 0 16px; }
+.faina-practical__hours div { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: .88rem; }
+.faina-practical__hours dd { text-align: right; margin: 0; }
+.faina-not-found { min-height: 75vh; padding-block: 140px 70px; color: var(--faina-blue, #002c5d); }
+.faina-not-found h1 { font-size: clamp(2.5rem, 6vw, 5rem); margin-block: 14px; }
+.faina-not-found__links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+@media (max-width: 760px) { .faina-practical__grid { grid-template-columns: 1fr; } }

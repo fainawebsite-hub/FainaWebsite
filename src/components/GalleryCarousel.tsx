@@ -98,7 +98,7 @@ export function GalleryCarousel({ images, alt }: GalleryCarouselProps) {
       <div className="gallery-carousel__track">
         {galleryImages.map((src, index) => {
           const duplicate = index >= sources.length;
-          return <figure className="gallery-carousel__slide" key={`${src}-${index}`} aria-hidden={duplicate} ref={index === 0 ? firstSlide : index === sources.length ? duplicateStart : undefined}><img src={src} alt={duplicate ? "" : `${alt} ${index + 1}`} loading={index < 3 ? "eager" : "lazy"} /></figure>;
+          return <figure className="gallery-carousel__slide" key={`${src}-${index}`} aria-hidden={duplicate} ref={index === 0 ? firstSlide : index === sources.length ? duplicateStart : undefined}><img src={src} alt={duplicate ? "" : `${alt} ${index + 1}`} loading="lazy" decoding="async" /></figure>;
         })}
       </div>
     </div>

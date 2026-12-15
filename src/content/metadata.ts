@@ -18,8 +18,8 @@ export const socialPreview = {
 
 export const socialMetadata = {
   siteName: "Faina Restaurante",
-  title: "Faina Restaurante | Peixe Fresco e Marisco na Praia da Vagueira",
-  description: "Restaurante Faina na Praia da Vagueira, Vagos. Cozinha portuguesa, peixe fresco do mercado, marisco, caldeiradas e reservas online.",
+  title: "Restaurante Faina | Peixe Fresco e Marisco na Vagueira",
+  description: "Na Praia da Vagueira, Vagos, o Restaurante Faina serve peixe fresco, arroz de marisco, polvo e cozinha portuguesa. Consulte a ementa e reserve a sua mesa.",
 };
 
 export function metadataUrl(pathname: string) {
@@ -35,7 +35,20 @@ type PageMetadataInput = {
   locale: "pt" | "en";
 };
 
+const localTitles: Record<string, string> = {
+  "/pt/ementa": "Ementa Faina | Peixe e Marisco na Praia da Vagueira",
+  "/pt/sobre": "O Restaurante Faina | Cozinha Portuguesa na Vagueira",
+  "/pt/grupos-eventos": "Restaurante para Grupos em Vagos | Faina, Vagueira",
+  "/pt/jantares-de-natal": "Jantares de Natal em Vagos | Faina Restaurante",
+  "/pt/contactos": "Contactos, Horários e Reservas | Faina Vagueira",
+  "/en/menu": "Faina Menu | Fresh Fish and Seafood in Vagueira",
+  "/en/about": "About Faina | Portuguese Restaurant in Vagueira",
+  "/en/groups-events": "Group Dining in Vagos | Faina Restaurant",
+  "/en/christmas-dinners": "Christmas Dinners in Vagos | Faina Restaurant",
+  "/en/contact": "Contact, Opening Hours & Booking | Faina Vagueira",
+};
 export function pageMetadata({ title, description, canonical, portuguesePath, englishPath, locale }: PageMetadataInput): Metadata {
+  title = localTitles[canonical] ?? title;
   return {
     title,
     description,

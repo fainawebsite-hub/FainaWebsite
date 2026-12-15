@@ -9,6 +9,7 @@ import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { SeasonalAnnouncement } from "@/components/SeasonalAnnouncement";
 import { SiteHeader } from "@/components/SiteHeader";
 import { business } from "@/content/business";
+import { restaurantGraph } from "@/content/structured-data";
 import { images } from "@/content/images";
 import { metadataUrl, socialMetadata, socialPreview } from "@/content/metadata";
 import { copy, type Locale } from "@/content/site";
@@ -18,8 +19,8 @@ export function generateStaticParams() { return [{ locale: "pt" }, { locale: "en
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const isPt = locale !== "en";
-  const title = isPt ? "Faina Restaurante | Peixe Fresco e Marisco na Praia da Vagueira" : "Faina Restaurant | Fresh Fish & Seafood in Praia da Vagueira";
-  const description = isPt ? "Restaurante Faina na Praia da Vagueira, Vagos. Cozinha portuguesa, peixe fresco do mercado, marisco, caldeiradas e reservas online." : "Faina Restaurant in Praia da Vagueira, Vagos. Portuguese cooking, fresh market fish, seafood, stews and online reservations.";
+  const title = isPt ? "Restaurante Faina | Peixe Fresco e Marisco na Vagueira" : "Faina Restaurant | Fresh Fish & Seafood in Vagueira";
+  const description = isPt ? "Na Praia da Vagueira, Vagos, o Restaurante Faina serve peixe fresco, arroz de marisco, polvo e cozinha portuguesa. Consulte a ementa e reserve a sua mesa." : "Discover Faina in Praia da Vagueira, Vagos, Aveiro: fresh fish, seafood rice, octopus and Portuguese cooking. View the menu and book a table.";
   return { title, description, alternates: { canonical: `/${locale}`, languages: { "pt-PT": "/pt", en: "/en", "x-default": "/pt" } }, openGraph: { title, description, type: "website", url: metadataUrl(`/${locale}`), siteName: socialMetadata.siteName, locale: isPt ? "pt_PT" : "en_GB", images: [socialPreview] }, twitter: { card: "summary_large_image", title, description, images: [socialPreview] } };
 }
 
@@ -33,19 +34,18 @@ export default async function LocaleHome({ params }: { params: Promise<{ locale:
   const photoAlt = pt ? "Momentos à mesa no Faina Restaurante" : "Moments at the table at Faina Restaurant";
   const heroAlt = pt ? "Mesa com pratos de peixe e marisco no Restaurante Faina, Praia da Vagueira" : "Table with fish and seafood dishes at Faina Restaurant, Praia da Vagueira";
   const experience = pt
-    ? { eyebrow: "À mesa na Faina", title: "Peixe fresco, mesa cheia e sabores para partilhar.", text: "Na Praia da Vagueira, servimos cozinha portuguesa feita para partilhar, do peixe do dia aos arrozes, mariscos e clássicos da nossa mesa.", menu: "Ver ementa", story: "Conhecer a Faina" }
-    : { eyebrow: "At the Faina table", title: "Fresh fish, a full table and flavours made for sharing.", text: "In Praia da Vagueira, we serve Portuguese cooking made for sharing, from the catch of the day to rice dishes, shellfish and classics from our table.", menu: "See the menu", story: "Meet Faina" };
+    ? { eyebrow: "À mesa na Faina", title: "Peixe fresco e marisco na Praia da Vagueira.", text: "Na Faina, em Vagos, servimos cozinha portuguesa feita para partilhar: peixe fresco do mercado, arroz de marisco, caldeiradas e clássicos da nossa mesa. As sugestões de peixe e marisco variam com a disponibilidade do dia.", menu: "Ver ementa", story: "Conhecer a Faina" }
+    : { eyebrow: "At the Faina table", title: "Fresh fish and seafood in Praia da Vagueira.", text: "At Faina in Vagos, we serve Portuguese cooking made for sharing: fresh market fish, seafood rice, traditional stews and classics from our table. Fish and shellfish are subject to daily availability.", menu: "See the menu", story: "Meet Faina" };
   const dishes = pt
-    ? { eyebrow: "Escolhidos da nossa mesa", title: "Sabores que contam a nossa história.", cta: "Ver a ementa", items: [["Polvo", images.gallery[0]], ["Arroz de marisco", images.home.categories.rice], ["Peixe fresco", images.gallery[14]]] }
-    : { eyebrow: "Selected from our table", title: "Flavours that tell our story.", cta: "See the menu", items: [["Octopus", images.gallery[0]], ["Seafood rice", images.home.categories.rice], ["Fresh fish", images.gallery[14]]] };
+    ? { eyebrow: "Escolhidos da nossa mesa", title: "Especialidades da nossa cozinha portuguesa.", cta: "Ver a ementa", items: [["Polvo", images.gallery[0]], ["Arroz de marisco", images.home.categories.rice], ["Peixe fresco", images.gallery[14]]] }
+    : { eyebrow: "Selected from our table", title: "Specialities from our Portuguese kitchen.", cta: "See the menu", items: [["Octopus", images.gallery[0]], ["Seafood rice", images.home.categories.rice], ["Fresh fish", images.gallery[14]]] };
   const story = pt
     ? { eyebrow: "Faina Restaurante", title: "Entre o mar e a tradição", first: "Na Praia da Vagueira, junto ao Atlântico, Sónia Neves e Armindo dão vida à Faina, um restaurante onde o peixe fresco, o marisco e os sabores da cozinha portuguesa são os protagonistas.", second: "A proximidade ao mar sente-se à mesa. Produto fresco, receitas com tradição e sabores genuínos, preparados para mostrar o melhor da Vagueira em cada prato.", cta: "Conhecer a nossa história" }
     : { eyebrow: "Faina Restaurant", title: "Between the sea and tradition", first: "In Praia da Vagueira, beside the Atlantic, Sónia Neves and Armindo bring Faina to life, a restaurant where fresh fish, shellfish and the flavours of Portuguese cooking take centre stage.", second: "The closeness of the sea is felt at the table. Fresh produce, traditional recipes and genuine flavours are prepared to bring the best of Vagueira to every dish.", cta: "Discover our story" };
   const galleryPhotos = images.gallery;
-  const jsonLd = { "@context": "https://schema.org", "@type": "Restaurant", name: business.name, url: business.url, logo: `${business.url}${images.logo}`, telephone: business.phone, email: business.email, address: { "@type": "PostalAddress", ...business.address }, servesCuisine: ["Portuguese", "Seafood", "Fish"], acceptsReservations: true, menu: `${business.url}/pt/ementa`, sameAs: [business.instagram, business.facebook, business.tiktok], image: `${business.url}${images.hero}`, openingHoursSpecification: business.openingHoursSpecification };
 
   return <main id="inicio">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(restaurantGraph).replace(/</g, "\\u003c") }} />
     <SiteHeader locale={locale} nav={t.nav} reserve={t.reserve} />
     <SeasonalAnnouncement locale={locale} />
 
@@ -81,8 +81,8 @@ export default async function LocaleHome({ params }: { params: Promise<{ locale:
       <div className="section-shell location-inner">
         <Reveal>
           <p className="eyebrow">Praia da Vagueira</p>
-          <h2 id="location-title">{pt ? "Encontre-nos na Vagueira." : "Find us in Vagueira."}</h2>
-          <address>{business.name}<br />{business.address.streetAddress}<br />{business.address.addressLocality}, {business.address.addressRegion}<br />{business.country}</address>
+          <h2 id="location-title">{pt ? "Visite a Faina na Vagueira." : "Visit Faina in Vagueira."}</h2>
+          <address>{business.name}<br />{business.address.streetAddress}<br />{business.address.addressLocality}, {business.address.addressRegion}<br />{business.address.postalCode} {business.country}</address>
           <div className="opening-hours"><h3>{pt ? "Horário" : "Opening hours"}</h3><dl>{business.hours.map((entry) => <div key={entry.day.pt}><dt>{entry.day[locale]}</dt><dd>{entry.hours[locale]}</dd></div>)}</dl></div>
         </Reveal>
         <div className="home-location__map-column">
