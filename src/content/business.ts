@@ -12,6 +12,7 @@ export const business = {
     streetAddress: "Largo Parracho Branco",
     addressLocality: "Praia da Vagueira",
     addressRegion: "Vagos, Aveiro",
+    postalCode: "3840-272",
     addressCountry: "PT",
   },
   reservationUrl: "https://www.vagueirabairrodigital.pt/pt/loja/88526/restaurante-faina",
